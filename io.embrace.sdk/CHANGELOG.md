@@ -5,6 +5,15 @@ sidebar_position: 4
 ---
 
 # Unity SDK Changelog
+## 2.9.0
+Embrace Android SDK Version: [7.5.0](https://embrace.io/docs/android/changelog/#750)
+Embrace Apple SDK Version: [6.21.0](https://embrace.io/docs/ios/changelog/#6210)
+*September 4, 2026*
+- `Embrace.StartSDK` now returns a `Task`. Awaiting it guarantees the native SDK is ready for calls (or that a ~10s timeout has been logged), so calls such as `SetUserIdentifier` or `LogMessage` made immediately afterward are no longer dropped. Call sites that don't await it behave exactly as before
+- Added an optional W3C `traceparent` parameter for Network Span Forwarding on Android, for both manual (`RecordCompletedNetworkRequest`/`RecordIncompleteNetworkRequest`) and automatic (`UnityWebRequest`, `HttpClient`) network request capture. Behavior is unchanged when Network Span Forwarding is disabled
+- The SDK is now published to npm as `io.embrace.sdk`
+- Fixed the npm package missing `.meta` files for iOS assets and including an orphaned `NOTICE.meta`
+
 ## 2.8.3
 Embrace Android SDK Version: [7.5.0](https://embrace.io/docs/android/changelog/#750)
 Embrace Apple SDK Version: [6.21.0](https://embrace.io/docs/ios/changelog/#6210)
