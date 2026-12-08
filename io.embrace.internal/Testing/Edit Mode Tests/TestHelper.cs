@@ -201,37 +201,6 @@ namespace EmbraceSDK.Tests
         {
             Assert.AreEqual(source.AppId, compare.AppId);
             Assert.AreEqual(source.SymbolUploadApiToken, compare.SymbolUploadApiToken);
-            Assert.AreEqual(source.CRASH_REPORT_ENABLED, compare.CRASH_REPORT_ENABLED);
-            Assert.AreEqual(source.NETWORK.CAPTURE_PUBLIC_KEY, compare.NETWORK.CAPTURE_PUBLIC_KEY);
-            Assert.AreEqual(source.NETWORK.DEFAULT_CAPTURE_LIMIT, compare.NETWORK.DEFAULT_CAPTURE_LIMIT);
-            CompareEmbracePlistDictionary(source.NETWORK.DOMAINS, compare.NETWORK.DOMAINS);
-            Assert.AreEqual(source.WEBVIEW_ENABLE, compare.WEBVIEW_ENABLE);
-            Assert.AreEqual(source.MAX_SESSION_SECONDS, compare.MAX_SESSION_SECONDS);
-            Assert.AreEqual(source.TRACE_ID_HEADER_NAME, compare.TRACE_ID_HEADER_NAME);
-            Assert.AreEqual(source.CAPTURE_COORDINATES, compare.CAPTURE_COORDINATES);
-            Assert.AreEqual(source.CRASH_REPORT_ENABLED, compare.CRASH_REPORT_ENABLED);
-            Assert.AreEqual(source.ENABLE_WK_AUTO_RELOAD, compare.ENABLE_WK_AUTO_RELOAD);
-            CompareEmbracePlistDictionary(source.CUSTOM_PATH_HEADER_INFO, compare.CUSTOM_PATH_HEADER_INFO);
-            Assert.AreEqual(source.CAPTURE_TAPPED_ELEMENTS, compare.CAPTURE_TAPPED_ELEMENTS);
-            Assert.AreEqual(source.STARTUP_AUTOEND_SECONDS, compare.STARTUP_AUTOEND_SECONDS);
-            Assert.AreEqual(source.WEBVIEW_STRIP_QUERYPARAMS, compare.WEBVIEW_STRIP_QUERYPARAMS);
-            Assert.AreEqual(source.ENABLE_AUTOMATIC_VIEW_CAPTURE, compare.ENABLE_AUTOMATIC_VIEW_CAPTURE);
-            Assert.AreEqual(source.NSURLCONNECTION_PROXY_ENABLE, compare.NSURLCONNECTION_PROXY_ENABLE);
-            Assert.AreEqual(source.BACKGROUND_FETCH_CAPTURE_ENABLE, compare.BACKGROUND_FETCH_CAPTURE_ENABLE);
-            Assert.AreEqual(source.COLLECT_NETWORK_REQUEST_METRICS, compare.COLLECT_NETWORK_REQUEST_METRICS);
-            Assert.AreEqual(source.STARTUP_MOMENT_SCREENSHOT_ENABLED, compare.STARTUP_MOMENT_SCREENSHOT_ENABLED);
-        }
-
-        private static void CompareEmbracePlistDictionary<TKey, TValue>(EmbracePlistDictionary<TKey, TValue> source, EmbracePlistDictionary<TKey, TValue> compare)
-        {
-            Assert.AreEqual(source.keys.Count, compare.keys.Count);
-            Assert.AreEqual(source.values.Count, compare.values.Count);
-
-            for (int i = 0; i < source.keys.Count; i++)
-            {
-                Assert.AreEqual(source.keys[i], compare.keys[i]);
-                Assert.AreEqual(source.values[i], compare.values[i]);
-            }
         }
 
         public static void DeleteTestAssets(params string[] assetPaths)

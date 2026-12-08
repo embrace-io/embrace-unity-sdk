@@ -4,7 +4,7 @@ using Newtonsoft.Json;
 namespace EmbraceSDK.EditorView
 {
     /// <summary>
-    /// Base configuration data set by the editor windows and exported to both embrace-config.json and Embrace-Info.plist SDK configuration files.
+    /// Base configuration data set by the editor windows and used to generate the native SDK build configuration.
     /// </summary>
     public abstract class EmbraceConfiguration : ScriptableObject
     {
