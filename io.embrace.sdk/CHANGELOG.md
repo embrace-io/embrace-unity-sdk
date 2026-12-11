@@ -6,9 +6,9 @@ sidebar_position: 4
 
 # Unity SDK Changelog
 ## Unreleased
-Embrace Android SDK Version: [7.5.1](https://embrace.io/docs/android/changelog/#751)
+Embrace Android SDK Version: [7.5.2](https://embrace.io/docs/android/changelog/#752)
 Embrace Apple SDK Version: [6.21.0](https://embrace.io/docs/ios/changelog/#6210)
-- Upgraded Embrace Android dependency to 7.5.1
+- Upgraded Embrace Android dependency to 7.5.2
 
 ## 2.9.0
 Embrace Android SDK Version: [7.5.0](https://embrace.io/docs/android/changelog/#750)
