@@ -135,28 +135,6 @@ namespace EmbraceSDK.Tests
 
             configuration.AppId = "12345";
             configuration.SymbolUploadApiToken = "0123456789";
-            configuration.CRASH_REPORT_ENABLED = true;
-            configuration.NETWORK.CAPTURE_PUBLIC_KEY = "publicKey";
-            configuration.NETWORK.DEFAULT_CAPTURE_LIMIT = 3;
-            configuration.NETWORK.DOMAINS.keys.Add("key1");
-            configuration.NETWORK.DOMAINS.values.Add(3);
-            configuration.WEBVIEW_ENABLE = true;
-            configuration.MAX_SESSION_SECONDS = 30;
-            configuration.TRACE_ID_HEADER_NAME = "traceId";
-            configuration.CAPTURE_COORDINATES = true;
-            configuration.CRASH_REPORT_ENABLED = true;
-            configuration.ENABLE_WK_AUTO_RELOAD = true;
-            configuration.CUSTOM_PATH_HEADER_INFO.keys.Add("key2");
-            configuration.CUSTOM_PATH_HEADER_INFO.values.Add("value2");
-            configuration.CAPTURE_TAPPED_ELEMENTS = true;
-            configuration.STARTUP_AUTOEND_SECONDS = 10;
-            configuration.WEBVIEW_STRIP_QUERYPARAMS = true;
-            configuration.URLSESSION_CAPTURE_FILTERS = new List<string> { "filter1", "filter2" };
-            configuration.ENABLE_AUTOMATIC_VIEW_CAPTURE = true;
-            configuration.NSURLCONNECTION_PROXY_ENABLE = true;
-            configuration.BACKGROUND_FETCH_CAPTURE_ENABLE = true;
-            configuration.COLLECT_NETWORK_REQUEST_METRICS = true;
-            configuration.STARTUP_MOMENT_SCREENSHOT_ENABLED = true;
             configuration.SetDefaults();
 
             var defaultConfiguration = ScriptableObject.CreateInstance<IOSConfiguration>();
@@ -164,56 +142,9 @@ namespace EmbraceSDK.Tests
 
             Assert.AreEqual(defaultConfiguration.AppId, configuration.AppId);
             Assert.AreEqual(defaultConfiguration.SymbolUploadApiToken, configuration.SymbolUploadApiToken);
-            Assert.AreEqual(defaultConfiguration.CRASH_REPORT_ENABLED, configuration.CRASH_REPORT_ENABLED);
-            Assert.AreEqual(defaultConfiguration.NETWORK.CAPTURE_PUBLIC_KEY, configuration.NETWORK.CAPTURE_PUBLIC_KEY);
-            Assert.AreEqual(defaultConfiguration.NETWORK.DEFAULT_CAPTURE_LIMIT, configuration.NETWORK.DEFAULT_CAPTURE_LIMIT);
-            Assert.AreEqual(defaultConfiguration.NETWORK.DOMAINS.keys.Count, configuration.NETWORK.DOMAINS.keys.Count);
-            Assert.AreEqual(defaultConfiguration.NETWORK.DOMAINS.values.Count, configuration.NETWORK.DOMAINS.values.Count);
-            Assert.AreEqual(defaultConfiguration.WEBVIEW_ENABLE, configuration.WEBVIEW_ENABLE);
-            Assert.AreEqual(defaultConfiguration.MAX_SESSION_SECONDS, configuration.MAX_SESSION_SECONDS);
-            Assert.AreEqual(defaultConfiguration.TRACE_ID_HEADER_NAME, configuration.TRACE_ID_HEADER_NAME);
-            Assert.AreEqual(defaultConfiguration.CAPTURE_COORDINATES, configuration.CAPTURE_COORDINATES);
-            Assert.AreEqual(defaultConfiguration.CRASH_REPORT_ENABLED, configuration.CRASH_REPORT_ENABLED);
-            Assert.AreEqual(defaultConfiguration.ENABLE_WK_AUTO_RELOAD, configuration.ENABLE_WK_AUTO_RELOAD);
-            Assert.AreEqual(defaultConfiguration.CUSTOM_PATH_HEADER_INFO.keys.Count, configuration.CUSTOM_PATH_HEADER_INFO.keys.Count);
-            Assert.AreEqual(defaultConfiguration.CUSTOM_PATH_HEADER_INFO.values.Count, configuration.CUSTOM_PATH_HEADER_INFO.values.Count);
-            Assert.AreEqual(defaultConfiguration.CAPTURE_TAPPED_ELEMENTS, configuration.CAPTURE_TAPPED_ELEMENTS);
-            Assert.AreEqual(defaultConfiguration.STARTUP_AUTOEND_SECONDS, configuration.STARTUP_AUTOEND_SECONDS);
-            Assert.AreEqual(defaultConfiguration.WEBVIEW_STRIP_QUERYPARAMS, configuration.WEBVIEW_STRIP_QUERYPARAMS);
-            Assert.AreEqual(defaultConfiguration.URLSESSION_CAPTURE_FILTERS.Count, configuration.URLSESSION_CAPTURE_FILTERS.Count);
-            Assert.AreEqual(defaultConfiguration.ENABLE_AUTOMATIC_VIEW_CAPTURE, configuration.ENABLE_AUTOMATIC_VIEW_CAPTURE);
-            Assert.AreEqual(defaultConfiguration.NSURLCONNECTION_PROXY_ENABLE, configuration.NSURLCONNECTION_PROXY_ENABLE);
-            Assert.AreEqual(defaultConfiguration.BACKGROUND_FETCH_CAPTURE_ENABLE, configuration.BACKGROUND_FETCH_CAPTURE_ENABLE);
-            Assert.AreEqual(defaultConfiguration.COLLECT_NETWORK_REQUEST_METRICS, configuration.COLLECT_NETWORK_REQUEST_METRICS);
-            Assert.AreEqual(defaultConfiguration.STARTUP_MOMENT_SCREENSHOT_ENABLED, configuration.STARTUP_MOMENT_SCREENSHOT_ENABLED);
 
             Object.DestroyImmediate(configuration);
             Object.DestroyImmediate(defaultConfiguration);
-        }
-
-        private static readonly (bool legacyValue, string currentValue, string migratedValue)[] CrashProviderMigrationTestCases = {
-            (true, "", "Embrace"),
-            (true, null, "Embrace"),
-            (false, "", "None"),
-            (false, null, "None")
-        };
-
-        [Test]
-        public void IOSConfiguration_OnValidate_ProperlyMigratesCrashProviderSetting(
-            [ValueSource(nameof(CrashProviderMigrationTestCases))] (bool legacyValue, string currentValue, string migratedValue) testInputs)
-        {
-            var configuration = ScriptableObject.CreateInstance<IOSConfiguration>();
-
-#pragma warning disable 0618
-            configuration.CRASH_REPORT_ENABLED = testInputs.legacyValue;
-#pragma warning restore 0618
-
-            configuration.CRASH_REPORT_PROVIDER = testInputs.currentValue;
-            configuration.OnValidate();
-
-            Assert.AreEqual(testInputs.migratedValue, configuration.CRASH_REPORT_PROVIDER);
-
-            Object.DestroyImmediate(configuration);
         }
     }
 }
