@@ -266,9 +266,6 @@ namespace EmbraceSDK.EditorView
                 {
                     newConfig = ScriptableObject.CreateInstance<IOSConfiguration>();
                     newConfig.SetDefaults();
-
-                    var iosConfig = (IOSConfiguration)newConfig;
-                    iosConfig.CRASH_REPORT_ENABLED = oldConfig.USE_EMBRACE_CRASH_REPORTING;
                 }
 
                 newConfig.AppId = oldConfig.APP_ID;

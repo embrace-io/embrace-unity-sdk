@@ -154,14 +154,12 @@ namespace EmbraceSDK.EditorView
     using System.IO;
     using System.Text;
     using UnityEditor;
-    using Newtonsoft.Json;
     using UnityEditor.Callbacks;
     using UnityEditor.iOS.Xcode;
     using EmbraceSDK.EditorView.iOS.Extensions;
 
     public class EmbracePostBuildProcessor
     {
-        public const string EmbracePlistName = "Embrace-Info.plist";
         public const string EmbraceRunFileName = "embrace_run.sh";
         public const string EmbraceSwiftPackageUrl = "https://github.com/embrace-io/embrace-unity-sdk";
         public const string EmbraceSwiftPackageProductName = "EmbraceUnityiOS";
@@ -271,23 +269,6 @@ namespace EmbraceSDK.EditorView
                     project.AddBuildProperty(appTargetGuid, PBXBuildSettingKey_EmbraceToken, config.SymbolUploadApiToken);
                 }
             }
-
-            // Generate Embrace-Info.plist
-            var plistJson =
-                JsonConvert.SerializeObject(
-                    config,
-                    new JsonSerializerSettings
-                    {
-                        ContractResolver = new SDKConfigContractResolver()
-                    }
-                );
-            var plist = PlistUtil.FromJson(plistJson);
-
-            plist.WriteToFile(pathToBuiltProject + "/" + EmbracePlistName);
-
-            var resourcesBuildPhase = project.GetResourcesBuildPhaseByTarget(appTargetGuid);
-            var resourcesFilesGuid = project.AddFile(EmbracePlistName, "/" + EmbracePlistName, PBXSourceTree.Source);
-            project.AddFileToBuildSection(appTargetGuid, resourcesBuildPhase, resourcesFilesGuid);
 
             // Remove any Embrace XCFrameworks build references left over from
             // versions prior to v2.2.0. These were only used by previous
