@@ -65,7 +65,13 @@ sudo ln -sf /etc/machine-id /var/lib/dbus/machine-id
 wget -qO - https://hub.unity3d.com/linux/keys/public | gpg --dearmor | sudo tee /usr/share/keyrings/Unity_Technologies_ApS.gpg >/dev/null
 echo "deb [signed-by=/usr/share/keyrings/Unity_Technologies_ApS.gpg] https://hub.unity3d.com/linux/repos/deb stable main" | sudo tee /etc/apt/sources.list.d/unityhub.list >/dev/null
 sudo apt-get update
-sudo apt-get install -y unityhub
+# Pin to Hub 3.x: Hub 4.x ("native" Hub) dropped the headless CLI
+# (e.g. `--headless install-path`, `--headless install`) that this script and
+# .github/scripts/unity.py rely on. Migrating to the standalone Unity CLI is
+# the long-term fix.
+UNITY_HUB_VERSION="3.22.4"
+sudo apt-get install -y --allow-downgrades "unityhub=${UNITY_HUB_VERSION}"
+sudo apt-mark hold unityhub
 
 # Alias to "unity-hub" with default params
 # Unity Hub >=3.20.0 installs to /usr/lib/unityhub (launcher symlinked at
