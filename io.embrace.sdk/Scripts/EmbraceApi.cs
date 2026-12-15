@@ -271,6 +271,8 @@ namespace EmbraceSDK
         /// Sets the username of the currently logged in user.
         /// </summary>
         /// <param name="username">the username to set</param>
+        /// <remarks>Ignored on iOS. The Embrace Apple SDK 7.x removed support for usernames.</remarks>
+        [Obsolete("SetUsername no longer works on iOS: the Embrace Apple SDK 7.x removed support for usernames. Calls are ignored on iOS and still work on Android.")]
         void SetUsername(string username);
 
         /// <summary>
@@ -282,6 +284,8 @@ namespace EmbraceSDK
         /// Sets the current user's email address.
         /// </summary>
         /// <param name="email">the email address of the current user</param>
+        /// <remarks>Ignored on iOS. The Embrace Apple SDK 7.x removed support for user emails.</remarks>
+        [Obsolete("SetUserEmail no longer works on iOS: the Embrace Apple SDK 7.x removed support for user emails. Calls are ignored on iOS and still work on Android.")]
         void SetUserEmail(string email);
 
         /// <summary>

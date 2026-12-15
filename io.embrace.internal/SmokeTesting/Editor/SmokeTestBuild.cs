@@ -29,7 +29,8 @@ namespace Embrace.Internal.SmokeTests
 
             Assert.IsNotNull(defaultConfig);
 
-            PlayerSettings.iOS.sdkVersion = iOSSdkVersion.SimulatorSDK;
+            PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
+            PlayerSettings.iOS.targetOSVersionString = "15.0";
 
             defaultConfig.AppId = GetCommandLineArgument(APP_ID_ARG, DEFAULT_APP_ID);
             defaultConfig.SymbolUploadApiToken =

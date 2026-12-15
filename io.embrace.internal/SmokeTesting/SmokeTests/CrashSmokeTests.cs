@@ -1,3 +1,4 @@
+#pragma warning disable CS0618 // Tests intentionally exercise obsolete APIs (SetUsername/SetUserEmail)
 using System.Collections;
 using System.Runtime.InteropServices;
 using EmbraceSDK;

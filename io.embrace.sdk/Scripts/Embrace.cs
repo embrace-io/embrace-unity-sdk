@@ -372,6 +372,7 @@ namespace EmbraceSDK
         }
 
         /// <inheritdoc />
+        [Obsolete("SetUsername no longer works on iOS: the Embrace Apple SDK 7.x removed support for usernames. Calls are ignored on iOS and still work on Android.")]
         public void SetUsername(string username)
         {
             if (username == null)
@@ -404,6 +405,7 @@ namespace EmbraceSDK
         }
 
         /// <inheritdoc />
+        [Obsolete("SetUserEmail no longer works on iOS: the Embrace Apple SDK 7.x removed support for user emails. Calls are ignored on iOS and still work on Android.")]
         public void SetUserEmail(string email)
         {
             if (email == null)
