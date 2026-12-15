@@ -5,8 +5,7 @@
 //
 
 import Foundation
-import EmbraceOTelInternal
-import OpenTelemetryApi
+import EmbraceIO
 
 @_cdecl("embrace_sdk_start_native")
 public func embrace_sdk_start_native(appId: UnsafePointer<CChar>?,
@@ -81,9 +80,11 @@ public func embrace_set_unity_metadata(unityVersion: UnsafePointer<CChar>?, buil
     }
 
     if let _unityVersion = String(validatingUTF8: unityVersion), let _buildGuid = String(validatingUTF8: buildGuid), let _sdkVersion = String(validatingUTF8: sdkVersion) {
-        _ = EmbraceManager.addResource(key: "hosted_platform_version", value: _unityVersion, lifespan: .process)
-        _ = EmbraceManager.addResource(key: "unity_build_id", value: _buildGuid, lifespan: .process)
-        _ = EmbraceManager.addResource(key: "hosted_sdk_version", value: _sdkVersion, lifespan: .process)
+        EmbraceManager.addResources([
+            "hosted_platform_version": _unityVersion,
+            "unity_build_id": _buildGuid,
+            "hosted_sdk_version": _sdkVersion
+        ])
     }
 }
 
@@ -444,7 +445,7 @@ public func embrace_add_span_event_to_span(spanId: UnsafePointer<CChar>?, name: 
                                           time: time,
                                           attributes: unpack_json_to_typed_dictionary(
                                             jsonStr: attributesJson,
-                                            converter: { (str: String) -> AttributeValue in AttributeValue(str) } ))
+                                            converter: { (str: String) -> EmbraceAttributeValue in str } ))
     }
 
     return false
@@ -481,7 +482,7 @@ public func embrace_record_completed_span(
             _parentSpanId = String(validatingUTF8: parentSpanId) ?? ""
         }
 
-        var events: [RecordingSpanEvent]? = nil;
+        var events: [EmbraceSpanEvent]? = nil;
         if let eventsJson,
            let jsonData = String(validatingUTF8: eventsJson)?.data(using: .utf8) {
             do {
@@ -564,19 +565,21 @@ public func embrace_disable() {
     EmbraceManager.disable();
 }
 
-private func unpack_event_array_to_event_object_array(events: [[String: Any]]) -> [RecordingSpanEvent] {
-    var spanEvents = [RecordingSpanEvent]()
+private func unpack_event_array_to_event_object_array(events: [[String: Any]]) -> [EmbraceSpanEvent] {
+    var spanEvents = [EmbraceSpanEvent]()
     for event in events {
         let (name, date, attributes) = unpack_event_to_tuple(event: event)
-        let newEvent = RecordingSpanEvent(name: name,
-                                          timestamp: date,
-                                          attributes: attributes)
+        // type: nil preserves 6.x behavior (events were not stamped with an emb.type).
+        let newEvent = EmbraceSpanEvent(name: name,
+                                        type: nil,
+                                        timestamp: date,
+                                        attributes: attributes)
         spanEvents.append(newEvent)
     }
     return spanEvents
 }
 
-private func unpack_event_to_tuple(event: [String:Any]) -> (name: String, date: Date, attributes: [String: AttributeValue]) {
+private func unpack_event_to_tuple(event: [String:Any]) -> (name: String, date: Date, attributes: EmbraceAttributes) {
 
     // This conversion is pretty fragile. Is there anything we can do to limit impact?
     let name = event["name"] as? String ?? ""
@@ -584,9 +587,9 @@ private func unpack_event_to_tuple(event: [String:Any]) -> (name: String, date: 
     let date = Date(timeIntervalSince1970: TimeInterval(timestamp / 1000.0))
     let attributes = event["attributes"] as? [String: String] ?? [:]
 
-    var conv_attr = [String: AttributeValue]()
+    var conv_attr = EmbraceAttributes()
     for (key, value) in attributes {
-        conv_attr[key] = AttributeValue(value)
+        conv_attr[key] = value
     }
 
     return (name, date, conv_attr)
@@ -621,9 +624,3 @@ private func convert_str_to_cstr_pointer(str: String?) -> UnsafeMutablePointer<I
     return strdup(str)
 }
 
-struct EmbraceSpanEvent: Codable {
-    var name: String
-    var timestampMs: Double
-    var timestampNanos: Double
-    var attributes: [String: AttributeValue]
-}

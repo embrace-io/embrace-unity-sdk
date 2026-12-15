@@ -5,6 +5,18 @@ sidebar_position: 4
 ---
 
 # Unity SDK Changelog
+## Unreleased
+Embrace Android SDK Version: [7.5.2](https://embrace.io/docs/android/changelog/#752)
+Embrace Apple SDK Version: [7.2.0](https://embrace.io/docs/ios/changelog/#720)
+- Upgraded Embrace Apple SDK dependency to 7.2.0
+- **Breaking:** The minimum supported iOS version is now 15.0 (previously 13.0), and the minimum tvOS version is now 15.0. Raise your project's iOS **Target minimum iOS Version** in Player Settings to 15.0 or later
+- `SetUsername` and `SetUserEmail` are now marked `[Obsolete]`. The Embrace Apple SDK 7.x removed support for usernames and user emails, so these calls (and `ClearUsername`/`ClearUserEmail`) are ignored on iOS. They continue to work on Android
+- On iOS, `EndSession` now ends the current user session and immediately starts a new one. Calls are rate-limited by the Apple SDK to once every 5 seconds
+- On iOS, `GetCurrentSessionId` now returns the current user session ID
+- On iOS, user personas (including `SetUserAsPayer`) and non-permanent session properties now last for the whole user session rather than a single foreground or background session
+- On iOS, spans started without a parent are no longer flagged as key spans, and `AddSpanAttribute` no longer forces an immediate flush of the span
+- On iOS, `EmbraceStartupArgs.AppGroupId` is now ignored, because the Embrace Apple SDK 7.x removed support for app groups
+
 ## 2.10.0
 Embrace Android SDK Version: [7.5.2](https://embrace.io/docs/android/changelog/#752)
 Embrace Apple SDK Version: [6.21.0](https://embrace.io/docs/ios/changelog/#6210)

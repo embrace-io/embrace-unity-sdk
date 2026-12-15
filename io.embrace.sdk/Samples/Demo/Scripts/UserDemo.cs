@@ -18,12 +18,16 @@ namespace EmbraceSDK.Demo
         // set user data
         private void SetUserName()
         {
+            #pragma warning disable CS0618 // Obsolete: kept to exercise the deprecated API
             Embrace.Instance.SetUsername(userName.text);
+            #pragma warning restore CS0618
         }
 
         private void SetUserEmail()
         {
+            #pragma warning disable CS0618 // Obsolete: kept to exercise the deprecated API
             Embrace.Instance.SetUserEmail(userEmail.text);
+            #pragma warning restore CS0618
         }
         private void SetUserIdentifier()
         {
