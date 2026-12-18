@@ -27,9 +27,8 @@ namespace EmbraceSDK.Demo
         
         public void Start()
         {
-            // Call the start method to enable the SDK. Calling it as early as possible in the launch process ensures capture of the most data possible.
-            // Start the SDK
-            Embrace.Instance.StartSDK();
+            // The SDK is started (and awaited) by SetupEmbraceDemo in the Demo Home scene, as early as possible
+            // in the launch process. See SetupEmbraceDemo.cs for the platform-specific StartSDK call.
             startParentSpanButton.onClick.AddListener(StartParentSpan);
             stopParentSpanButton.onClick.AddListener(StopParentSpan);
             startChildFailureSpanButton.onClick.AddListener(RecordFailureChildSpan);

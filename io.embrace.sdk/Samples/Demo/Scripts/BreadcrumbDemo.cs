@@ -15,7 +15,6 @@ namespace EmbraceSDK.Demo
 
         private void Start()
         {
-            Embrace.Instance.StartSDK();
             breadcrumbSendButton.onClick.AddListener(HandleBreadcrumbSendClick);
         }
 

@@ -6,71 +6,38 @@ namespace EmbraceSDK.Validators
 {
     public static class AndroidBaseProjectTemplateValidator
     {
-        private static Regex dependenciesRegex = new Regex(@"dependencies\s*{([^}]*?)}");
-        private static Regex classpathRegex = new Regex(@"classpath\s*[""|']io.embrace:embrace-swazzler:\d+.\d+.\d+[""|']");
-        
-        #if !UNITY_2022_2_OR_NEWER
-        private static Regex repositoriesRegex = new Regex(@"repositories\s*{.*(\s+.+\s+)+}");
-        private static Regex mavenCentralRegex = new Regex(@"mavenCentral\(\)");
-        #endif
+        private static readonly Regex classpathRegex = new Regex(@"classpath\s*\(?\s*[""']io\.embrace:embrace-swazzler:[^""']+[""']");
+        private static readonly Regex bugshakeRegex = new Regex(@"classpath\s*\(?\s*[""']io\.embrace:embrace-bug-shake-gradle-plugin:[^""']+[""']");
+
+        private static bool HasPluginClasspath(string fileText)
+        {
+            #if EMBRACE_ENABLE_BUGSHAKE_FORM
+            return bugshakeRegex.IsMatch(fileText);
+            #else
+            return classpathRegex.IsMatch(fileText);
+            #endif
+        }
 
         #if UNITY_2022_2_OR_NEWER
+        /// <summary>
+        /// Returns true if the template declares the Embrace Gradle plugin classpath.
+        /// Repositories are declared in settingsTemplate.gradle on 2022.2+ (see AndroidSettingsTemplateValidator).
+        /// </summary>
         public static bool Validate(string filepath)
         {
-            var fileText = File.ReadAllText(filepath);
-            
-            var dependenciesMatches = dependenciesRegex.Matches(fileText);
-
-            return dependenciesMatches.Count > 0 && 
-                   dependenciesMatches.Any(match => classpathRegex.Match(match.ToString()).Success);
+            return HasPluginClasspath(GradleTextUtil.StripComments(File.ReadAllText(filepath)));
         }
         #else
+        /// <summary>
+        /// Returns whether the template declares the Embrace Gradle plugin classpath, and whether every
+        /// repositories block includes mavenCentral().
+        /// </summary>
         public static (bool foundImport, bool allRepositoriesValid) Validate(string filepath)
         {
-            var fileText = File.ReadAllText(filepath);
-
-            // Check dependencies
-            var dependenciesMatches = dependenciesRegex.Matches(fileText);
-
-            var foundImport = false;
-            
-            if (dependenciesMatches.Count > 0)
-            {
-                foreach (var match in dependenciesMatches)
-                {
-                    var matchString = match.ToString().Trim();
-                    var lines = matchString.Split('\n');
-                    
-                    foreach (var line in lines)
-                    {
-                        #if EMBRACE_ENABLE_BUGSHAKE_FORM
-                        if (bugshakeRegex.Match(line).Success)
-                        {
-                            foundImport = true;
-                            break;
-                        }
-                        #else
-                        if (classpathRegex.Match(line).Success)
-                        {
-                            foundImport = true;
-                            break;
-                        }
-                        #endif
-                    }
-
-                    if (foundImport)
-                    {
-                        break;
-                    }
-                }
-            }
-
-            // Check repository declarations
-            var repositoriesMatches = repositoriesRegex.Matches(fileText);
-            var allRepositoriesValid = repositoriesMatches.Count > 0 && 
-                                       repositoriesMatches.Cast<Match>().All(match => mavenCentralRegex.Match(match.ToString()).Success);
-
-            return (foundImport, allRepositoriesValid);
+            var fileText = GradleTextUtil.StripComments(File.ReadAllText(filepath));
+            var blocks = GradleTextUtil.GetRepositoriesBlocks(fileText);
+            var allRepositoriesValid = blocks.Count > 0 && blocks.All(block => block.Contains("mavenCentral()"));
+            return (HasPluginClasspath(fileText), allRepositoriesValid);
         }
         #endif
     }

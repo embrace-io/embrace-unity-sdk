@@ -161,6 +161,7 @@ namespace EmbraceSDK.EditorView
     public class EmbracePostBuildProcessor
     {
         public const string EmbraceRunFileName = "embrace_run.sh";
+        public const string EmbraceSwiftShimFileName = "EmbraceSwiftShim.swift";
         public const string EmbraceSwiftPackageUrl = "https://github.com/embrace-io/embrace-unity-sdk";
         public const string EmbraceSwiftPackageProductName = "EmbraceUnityiOS";
         public static readonly string[] Configs = { "Debug", "ReleaseForRunning" };
@@ -230,44 +231,42 @@ namespace EmbraceSDK.EditorView
 
             // TODO -- Also make this conditional on Bitcode being disabled in the project. There is no point in uploading the symbol files if
             //         Bitcode is enabled since Apple will produce new symbols files for Bitcode-enabled projects.
-            if (config.AppId != null && config.SymbolUploadApiToken != null)
+            // ValidateConfiguration above guarantees a valid App ID and token for the symbol upload phase.
+            // Copy run.sh script and upload binary
+            string embraceRunSHSrc = sdkDirectory + "/iOS/run.sh";
+            string embraceRunSHDest = pathToBuiltProject + "/" + EmbraceRunFileName;
+
+            string embraceUploadSrc = sdkDirectory + "/iOS/embrace_symbol_upload.darwin";
+            string embraceUploadDest = pathToBuiltProject + "/" + "embrace_symbol_upload.darwin";
+
+            File.Copy(embraceRunSHSrc, embraceRunSHDest, true);
+            File.Copy(embraceUploadSrc, embraceUploadDest, true);
+
+            // Add phase for dSYM upload
+            string runScriptName = "Embrace Symbol Upload";
+            string makeRunScriptExecutable = $"chmod +x \"${{PROJECT_DIR}}/{EmbraceRunFileName}\"\n";
+            string makeUploadBinaryExecutable = $"chmod +x \"${{PROJECT_DIR}}/embrace_symbol_upload.darwin\"\n";
+            string runScript = $"EMBRACE_FRAMEWORK_SEARCH_DEPTH=0 \"${{PROJECT_DIR}}/{EmbraceRunFileName}\"";
+            string runScriptPhase = makeRunScriptExecutable + makeUploadBinaryExecutable + runScript;
+
+            string[] phases = project.GetAllBuildPhasesForTarget(appTargetGuid);
+            bool embracePhaseExists = false;
+            foreach (string item in phases)
             {
-                // Copy run.sh script and upload binary
-                string embraceRunSHSrc = sdkDirectory + "/iOS/run.sh";
-                string embraceRunSHDest = pathToBuiltProject + "/" + EmbraceRunFileName;
-
-                string embraceUploadSrc = sdkDirectory + "/iOS/embrace_symbol_upload.darwin";
-                string embraceUploadDest = pathToBuiltProject + "/" + "embrace_symbol_upload.darwin";
-
-                File.Copy(embraceRunSHSrc, embraceRunSHDest, true);
-                File.Copy(embraceUploadSrc, embraceUploadDest, true);
-
-                // Add phase for dSYM upload
-                string runScriptName = "Embrace Symbol Upload";
-                string makeRunScriptExecutable = $"chmod +x \"${{PROJECT_DIR}}/{EmbraceRunFileName}\"\n";
-                string makeUploadBinaryExecutable = $"chmod +x \"${{PROJECT_DIR}}/embrace_symbol_upload.darwin\"\n";
-                string runScript = $"EMBRACE_FRAMEWORK_SEARCH_DEPTH=0 \"${{PROJECT_DIR}}/{EmbraceRunFileName}\"";
-                string runScriptPhase = makeRunScriptExecutable + makeUploadBinaryExecutable + runScript;
-
-                string[] phases = project.GetAllBuildPhasesForTarget(appTargetGuid);
-                bool embracePhaseExists = false;
-                foreach (string item in phases)
+                if (project.GetBuildPhaseName(item) == runScriptName)
                 {
-                    if (project.GetBuildPhaseName(item) == runScriptName)
-                    {
-                        project.SetBuildProperty(appTargetGuid, PBXBuildSettingKey_EmbraceId, config.AppId);
-                        project.SetBuildProperty(appTargetGuid, PBXBuildSettingKey_EmbraceToken, config.SymbolUploadApiToken);
-                        embracePhaseExists = true;
-                        break;
-                    }
+                    project.SetBuildProperty(appTargetGuid, PBXBuildSettingKey_EmbraceId, config.AppId);
+                    project.SetBuildProperty(appTargetGuid, PBXBuildSettingKey_EmbraceToken, config.SymbolUploadApiToken);
+                    embracePhaseExists = true;
+                    break;
                 }
+            }
 
-                if (embracePhaseExists == false)
-                {
-                    project.AddShellScriptBuildPhase(appTargetGuid, runScriptName, "/bin/sh", runScriptPhase);
-                    project.AddBuildProperty(appTargetGuid, PBXBuildSettingKey_EmbraceId, config.AppId);
-                    project.AddBuildProperty(appTargetGuid, PBXBuildSettingKey_EmbraceToken, config.SymbolUploadApiToken);
-                }
+            if (embracePhaseExists == false)
+            {
+                project.AddShellScriptBuildPhase(appTargetGuid, runScriptName, "/bin/sh", runScriptPhase);
+                project.AddBuildProperty(appTargetGuid, PBXBuildSettingKey_EmbraceId, config.AppId);
+                project.AddBuildProperty(appTargetGuid, PBXBuildSettingKey_EmbraceToken, config.SymbolUploadApiToken);
             }
 
             // Remove any Embrace XCFrameworks build references left over from
@@ -288,6 +287,9 @@ namespace EmbraceSDK.EditorView
                 projectPath: "EmbraceUnityiOS",
                 productName: "EmbraceUnityiOS"
             );
+
+            // Ensure the Swift runtime is linked for both the app and UnityFramework targets.
+            project.AddSwiftLinkerShim(pathToBuiltProject, EmbraceSwiftShimFileName, targetGuids);
 
             project.WriteToFile(projectPath);
         }

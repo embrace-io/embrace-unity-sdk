@@ -17,6 +17,7 @@ namespace EmbraceSDK.EditorView
             switch (report.summary.platform)
             {
                 case BuildTarget.Android:
+                    EmbraceGradleUtility.ValidateGradleTemplates();
                     // Generate the dependencies file before the External Dependency Manager resolves the dependencies at build time.
                     EmbraceEdmUtility.GenerateDependenciesFile();
                     EmbraceGradleUtility.VerifyIfSwazzlerAndBugshakeArePresentSimultaneously();

@@ -8,11 +8,6 @@ namespace EmbraceSDK.Demo
     /// </summary>
     public class CrashDemo : DemoBase
     {
-        public void Start()
-        {
-            Embrace.Instance.StartSDK();
-        }
-
         public void AccessViolation()
         {
             Utils.ForceCrash(ForcedCrashCategory.AccessViolation);

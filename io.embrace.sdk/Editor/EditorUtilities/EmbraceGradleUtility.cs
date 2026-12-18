@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEditor;
 using UnityEditorInternal.VersionControl;
+using EmbraceSDK.Validators;
 
 namespace EmbraceSDK.EditorView
 {
@@ -83,6 +84,93 @@ namespace EmbraceSDK.EditorView
             #endif
         }
         
+        private const string ANDROID_DOCS_URL = "https://embrace.io/docs/unity/integration/configure-embrace-android/";
+
+        /// <summary>
+        /// Checks the custom Gradle templates Embrace depends on. Fails the build if the Embrace Gradle plugin is not
+        /// declared or applied, and logs warnings for other required settings.
+        /// </summary>
+        public static void ValidateGradleTemplates()
+        {
+            #if UNITY_2022_2_OR_NEWER
+            ValidateGradleTemplates(BaseProjectTemplatePath, LauncherTemplatePath, GradlePropertiesPath, SettingsTemplatePath);
+            #else
+            ValidateGradleTemplates(BaseProjectTemplatePath, LauncherTemplatePath, GradlePropertiesPath, null);
+            #endif
+        }
+
+        internal static void ValidateGradleTemplates(string basePath, string launcherPath, string propertiesPath, string settingsPath)
+        {
+            const string enableHint = "Enable it under Project Settings > Player > Android > Publishing Settings > Build.";
+            var errors = new List<string>();
+
+            #if EMBRACE_ENABLE_BUGSHAKE_FORM
+            const string classpathLine = "classpath \"io.embrace:embrace-bug-shake-gradle-plugin:<version>\"";
+            #else
+            const string classpathLine = "classpath \"" + SWAZZLER_DEPENDENCY + ":<version>\"";
+            #endif
+
+            if (!File.Exists(basePath))
+            {
+                errors.Add($"{basePath} not found. {enableHint} ('Custom Base Gradle Template')");
+            }
+            else
+            {
+                #if UNITY_2022_2_OR_NEWER
+                bool foundImport = AndroidBaseProjectTemplateValidator.Validate(basePath);
+                #else
+                var (foundImport, allRepositoriesValid) = AndroidBaseProjectTemplateValidator.Validate(basePath);
+                if (!allRepositoriesValid)
+                {
+                    EmbraceLogger.LogWarning($"Every repositories block in {basePath} should include mavenCentral().");
+                }
+                #endif
+                if (!foundImport)
+                {
+                    errors.Add($"{basePath} is missing `{classpathLine}` in its buildscript dependencies.");
+                }
+            }
+
+            #if !EMBRACE_ENABLE_BUGSHAKE_FORM
+            if (!File.Exists(launcherPath))
+            {
+                errors.Add($"{launcherPath} not found. {enableHint} ('Custom Launcher Gradle Template')");
+            }
+            else if (!AndroidLauncherTemplateValidator.Validate(launcherPath))
+            {
+                errors.Add($"{launcherPath} is missing `apply plugin: 'embrace-swazzler'`.");
+            }
+            #endif
+
+            if (!File.Exists(propertiesPath))
+            {
+                EmbraceLogger.LogWarning($"{propertiesPath} not found. {enableHint} ('Custom Gradle Properties Template')");
+            }
+            else
+            {
+                var (foundAndroidX, foundJetifier) = AndroidGradlePropertiesTemplateValidator.Validate(propertiesPath);
+                if (!foundAndroidX || !foundJetifier)
+                {
+                    EmbraceLogger.LogWarning($"{propertiesPath} should set android.useAndroidX=true and android.enableJetifier=true.");
+                }
+            }
+
+            #if UNITY_2022_2_OR_NEWER
+            if (settingsPath != null && File.Exists(settingsPath) && !AndroidSettingsTemplateValidator.Validate(settingsPath))
+            {
+                EmbraceLogger.LogWarning($"Every repositories block in {settingsPath} should include mavenCentral().");
+            }
+            #endif
+
+            if (errors.Count > 0)
+            {
+                throw new UnityEditor.Build.BuildFailedException(
+                    "EmbraceSDK: Android Gradle templates are not configured for Embrace:\n- " +
+                    string.Join("\n- ", errors) +
+                    $"\nSee {ANDROID_DOCS_URL}");
+            }
+        }
+
         /// <summary>
         /// Verifies that the swazzler and bugshake are not present simultaneously in the gradle template.
         /// </summary>

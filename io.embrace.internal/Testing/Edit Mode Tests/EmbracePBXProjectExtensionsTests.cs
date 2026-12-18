@@ -60,6 +60,46 @@ namespace EmbraceSDK.Tests
             AssertProjectIsEqual(pbxProject, "RemoveFilesByProjectPath.project.pbxproj");
         }
 
+        [Test]
+        public void TestAddSwiftLinkerShim()
+        {
+            const string shimFileName = "EmbraceSwiftShim.swift";
+            var builtProjectPath = Path.GetFullPath("Temp/TestAddSwiftLinkerShim");
+            Directory.CreateDirectory(builtProjectPath);
+
+            var pbxProject = new PBXProject();
+            pbxProject.ReadFromFile(GetPBXProjectPath("project.pbxproj"));
+            var targetGuids = new[] { pbxProject.GetUnityMainTargetGuid(), pbxProject.GetUnityFrameworkTargetGuid() };
+
+            // Run twice to simulate an Append build; the second call must not add duplicates.
+            pbxProject.AddSwiftLinkerShim(builtProjectPath, shimFileName, targetGuids);
+            pbxProject.AddSwiftLinkerShim(builtProjectPath, shimFileName, targetGuids);
+
+            Assert.IsTrue(File.Exists(Path.Combine(builtProjectPath, shimFileName)));
+            Assert.IsNotNull(pbxProject.FindFileGuidByProjectPath(shimFileName));
+
+            var projectText = pbxProject.WriteToString();
+            // One PBXFileReference plus one PBXBuildFile per target.
+            Assert.AreEqual(1, CountOccurrences(projectText, $"{shimFileName} */ = {{isa = PBXFileReference"));
+            Assert.AreEqual(targetGuids.Length, CountOccurrences(projectText, $"{shimFileName} in Sources */ = {{isa = PBXBuildFile"));
+
+            // The fixture's main target has no SWIFT_VERSION, so it gets the default.
+            // UnityFramework already defines 6.0, which must be left untouched.
+            Assert.AreEqual("5.0", pbxProject.GetBuildPropertyForAnyConfig(targetGuids[0], "SWIFT_VERSION"));
+            Assert.AreEqual("6.0", pbxProject.GetBuildPropertyForAnyConfig(targetGuids[1], "SWIFT_VERSION"));
+        }
+
+        private static int CountOccurrences(string text, string value)
+        {
+            int count = 0, index = 0;
+            while ((index = text.IndexOf(value, index, StringComparison.Ordinal)) >= 0)
+            {
+                count++;
+                index += value.Length;
+            }
+            return count;
+        }
+
         public struct SafelyAddRemotePackageData
         {
             public string ProjectFile;
