@@ -1,25 +1,18 @@
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 
 namespace EmbraceSDK.Validators
 {
     #if UNITY_2022_2_OR_NEWER
     public static class AndroidSettingsTemplateValidator
     {
-        private static Regex repositoriesRegex = new Regex(@"repositories {.*(\s+.+\s+)+}");
-        private static Regex mavenCentralRegex = new Regex(@"mavenCentral\(\)");
-        
+        /// <summary>
+        /// Returns true if the template declares at least one repositories block and all of them include mavenCentral().
+        /// </summary>
         public static bool Validate(string filepath)
         {
-            var fileText = File.ReadAllText(filepath);
-
-            var repositoriesMatches = repositoriesRegex.Matches(fileText);
-
-            var allRepositoriesValid = repositoriesMatches.Count > 0 && 
-                                       repositoriesMatches.All(match => mavenCentralRegex.Match(match.ToString()).Success);
-
-            return allRepositoriesValid;
+            var blocks = GradleTextUtil.GetRepositoriesBlocks(GradleTextUtil.StripComments(File.ReadAllText(filepath)));
+            return blocks.Count > 0 && blocks.All(block => block.Contains("mavenCentral()"));
         }
     }
     #endif

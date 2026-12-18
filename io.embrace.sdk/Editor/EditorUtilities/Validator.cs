@@ -16,7 +16,7 @@ namespace EmbraceSDK.EditorView
 
         public static bool ValidateID(string input)
         {
-            if (input.Length != AppIDLength || string.IsNullOrEmpty(input)) return false;
+            if (string.IsNullOrEmpty(input) || input.Length != AppIDLength) return false;
 
             Regex regex = new Regex(@"[A-Za-z0-9]{5}");
 
@@ -25,7 +25,7 @@ namespace EmbraceSDK.EditorView
 
         public static bool ValidateToken(string input)
         {
-            if (input.Length != ApiTokenLength || string.IsNullOrEmpty(input)) return false;
+            if (string.IsNullOrEmpty(input) || input.Length != ApiTokenLength) return false;
 
             Regex regex = new Regex(@"[A-Za-z0-9]{32}");
 
@@ -38,16 +38,15 @@ namespace EmbraceSDK.EditorView
             {
                 throw new UnityEditor.Build.BuildFailedException("EmbraceSDK: No config scriptable object found, add the EmbraceSDK component via Component/Scripts and configure it with your API Token via the Unity Inspector");
             }
-            #if !UNITY_IOS
-            // iOS does not require an App ID.
+            // On iOS the App ID is only used at build time for dSYM upload, but it is still required:
+            // the symbol upload script fails the Xcode build without it.
             if (!ValidateID(config.AppId))
             {
-                throw new UnityEditor.Build.BuildFailedException(string.Format("EmbraceSDK: APP_ID not correctly formatted, it should be a {0} character string.", AppIDLength));
+                throw new UnityEditor.Build.BuildFailedException(string.Format("EmbraceSDK: APP_ID not correctly formatted, it should be a {0} character string. Set it in Tools > Embrace > Getting Started.", AppIDLength));
             }
-            #endif
             if (!ValidateToken(config.SymbolUploadApiToken))
             {
-                throw new UnityEditor.Build.BuildFailedException(string.Format("EmbraceSDK: API_TOKEN not correctly formatted, it should be a {0} digit hexadecimal number.", ApiTokenLength));
+                throw new UnityEditor.Build.BuildFailedException(string.Format("EmbraceSDK: API_TOKEN not correctly formatted, it should be a {0} digit hexadecimal number. Set it in Tools > Embrace > Getting Started.", ApiTokenLength));
             }
         }
 

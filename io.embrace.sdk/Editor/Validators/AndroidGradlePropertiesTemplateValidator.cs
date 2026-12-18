@@ -5,13 +5,13 @@ namespace EmbraceSDK.Validators
 {
     public static class AndroidGradlePropertiesTemplateValidator
     {
-        private static Regex androidXRegex = new Regex(@"android.useAndroidX\s*=\s*true");
-        private static Regex jetifierRegex = new Regex(@"android.enableJetifier\s*=\s*true");
+        private static readonly Regex androidXRegex = new Regex(@"^\s*android\.useAndroidX\s*=\s*true\s*$", RegexOptions.Multiline);
+        private static readonly Regex jetifierRegex = new Regex(@"^\s*android\.enableJetifier\s*=\s*true\s*$", RegexOptions.Multiline);
 
         public static (bool foundAndroidX, bool foundJetifier) Validate(string filepath)
         {
             var fileText = File.ReadAllText(filepath);
-            return (androidXRegex.Match(fileText).Success, jetifierRegex.Match(fileText).Success);
+            return (androidXRegex.IsMatch(fileText), jetifierRegex.IsMatch(fileText));
         }
     }
 }
