@@ -130,6 +130,31 @@ namespace EmbraceSDK.Tests
             embrace.provider.Received(1).StartSDK(null);
         }
 
+        [Test]
+        public void StartSDK_ProviderStartupFailure_LeavesSdkUnstartedAndAllowsRetry()
+        {
+            Embrace embrace = Embrace.Create();
+            var provider = Substitute.For<IEmbraceProvider>();
+            provider.IsReadyForCalls().Returns(true);
+            provider
+                .When(p => p.StartSDK(null))
+                .Do(_ => throw new EmbraceStartupException(EmbraceMessages.STARTUP_ARGS_ERROR));
+            embrace.provider = provider;
+
+            LogAssert.Expect(LogType.Error, new Regex(Regex.Escape(EmbraceMessages.STARTUP_ARGS_ERROR)));
+            embrace.StartSDK();
+
+            Assert.IsFalse(embrace.IsStarted);
+            Assert.IsFalse(embrace.IsEnabled);
+            provider.DidNotReceiveWithAnyArgs().SetMetaData(default, default, default);
+
+            var args = new EmbraceStartupArgs("ABCDE");
+            embrace.StartSDK(args);
+
+            Assert.IsTrue(embrace.IsStarted);
+            provider.Received(1).StartSDK(args);
+        }
+
         [UnityTest]
         public IEnumerator StartSDK_Await_CompletesOnlyOnceProviderIsReady()
         {

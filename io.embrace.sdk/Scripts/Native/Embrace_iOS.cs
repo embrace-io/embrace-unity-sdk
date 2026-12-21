@@ -158,20 +158,23 @@ namespace EmbraceSDK.Internal
 
         void IEmbraceProvider.StartSDK(EmbraceStartupArgs args)
         {
-            if (args != null)
+            if (args == null || string.IsNullOrEmpty(args.AppId))
             {
-                embrace_sdk_start_native(args.AppId,
-                    (int) args.Config,
-                    args.AppGroupId,
-                    args.BaseUrl,
-                    args.DevBaseUrl,
-                    args.ConfigBaseUrl,
-                    args.IgnoredUrls?.ToArray(),
-                    args.IgnoredUrls?.Count ?? 0);
+                throw new EmbraceStartupException(EmbraceMessages.STARTUP_ARGS_ERROR);
             }
-            else
+
+            bool started = embrace_sdk_start_native(args.AppId,
+                (int) args.Config,
+                args.AppGroupId,
+                args.BaseUrl,
+                args.DevBaseUrl,
+                args.ConfigBaseUrl,
+                args.IgnoredUrls?.ToArray(),
+                args.IgnoredUrls?.Count ?? 0);
+
+            if (!started)
             {
-                Debug.LogError(EmbraceMessages.STARTUP_ARGS_ERROR);    
+                throw new EmbraceStartupException(EmbraceMessages.STARTUP_NATIVE_START_FAILED_ERROR);
             }
         }
 

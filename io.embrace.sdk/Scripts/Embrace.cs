@@ -247,6 +247,11 @@ namespace EmbraceSDK
                 EmbraceStartupSpans.RecordStopSDKTime();
                 #endif
             }
+            catch (EmbraceStartupException e)
+            {
+                // The native SDK did not start. Leave _started false so a later call with valid arguments can retry.
+                EmbraceLogger.LogError(e.Message);
+            }
             catch (Exception e)
             {
                 Debug.LogException(e);
