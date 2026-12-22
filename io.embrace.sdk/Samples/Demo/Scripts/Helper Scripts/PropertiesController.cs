@@ -16,6 +16,7 @@ namespace EmbraceSDK.Demo
         public GameObject propertiesOverlay;
         public Transform propertiesContent;
         public GameObject propertyItemPrefab;
+        [NonSerialized]
         public Dictionary<string, string> properties = new Dictionary<string, string>();
 
         private void Start()

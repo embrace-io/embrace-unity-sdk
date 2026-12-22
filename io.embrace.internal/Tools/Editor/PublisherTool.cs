@@ -359,8 +359,9 @@ namespace Embrace.Tools
             {
                 AssetDatabase.CreateFolder("Assets", "Builds");
             }
-            AssetDatabase.ExportPackage(exportedPackageAssetList.ToArray(), Application.dataPath + "/Builds/EmbraceSDK_" + sdkInfo.version + ".unitypackage",
-                ExportPackageOptions.Recurse);
+            UnityEditor.AssetPackage.Package.Export(new UnityEditor.AssetPackage.ExportPackageParameters(
+                exportedPackageAssetList.ToArray(), Application.dataPath + "/Builds/EmbraceSDK_" + sdkInfo.version + ".unitypackage",
+                null, ExportPackageOptions.Recurse));
 
             AssetDatabase.Refresh();
         }

@@ -116,7 +116,7 @@ namespace EmbraceSDK.EditorView
                                                                 | BindingFlags.Public
                                                                 | BindingFlags.GetProperty;
 
-            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+            foreach (Assembly assembly in UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies())
             {
                 PropertyInfo versionProperty = assembly
                     .GetTypes()
@@ -203,7 +203,7 @@ namespace EmbraceSDK.EditorView
                 EmbraceLogger.LogWarning("Failed to generate the Embrace dependencies XML file.", ex);
                 return false;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 EmbraceLogger.LogWarning("Failed to create the directory for the Embrace dependencies XML file.");
                 return false;

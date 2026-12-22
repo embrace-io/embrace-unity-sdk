@@ -339,9 +339,10 @@ namespace EmbraceSDK.Internal
         [Obsolete("GetSessionProperties is deprecated", false)]
         Dictionary<string, string> IEmbraceProvider.GetSessionProperties()
         {
-            #if DEVELOPMENT_BUILD || UNITY_EDITOR
-            Debug.LogWarning(EmbraceMessages.GET_SESSION_PROPERTIES_DEPRECATED);
-            #endif
+            if (Debug.isDebugBuild)
+            {
+                Debug.LogWarning(EmbraceMessages.GET_SESSION_PROPERTIES_DEPRECATED);
+            }
             return null;
         }
 

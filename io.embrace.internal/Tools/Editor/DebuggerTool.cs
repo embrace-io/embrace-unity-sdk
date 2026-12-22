@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 using EmbraceSDK.Internal;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEngine;
 
 namespace Embrace.Tools
@@ -92,11 +93,11 @@ namespace Embrace.Tools
             {
                 if (GUILayout.Button("Disable Editor Mode"))
                 {
-                    string androidDefineSymbols = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android);
-                    string iosDefineSymbols = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.iOS);
+                    string androidDefineSymbols = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Android);
+                    string iosDefineSymbols = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.iOS);
 
-                    PlayerSettings.SetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android, RemoveCompilerDefines(androidDefineSymbols, "DeveloperMode"));
-                    PlayerSettings.SetScriptingDefineSymbolsForGroup(BuildTargetGroup.iOS, RemoveCompilerDefines(iosDefineSymbols, "DeveloperMode"));
+                    PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.Android, RemoveCompilerDefines(androidDefineSymbols, "DeveloperMode"));
+                    PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.iOS, RemoveCompilerDefines(iosDefineSymbols, "DeveloperMode"));
 
                     developerMode = false;
                 }
@@ -105,11 +106,11 @@ namespace Embrace.Tools
             {
                 if (GUILayout.Button("Editor Mode"))
                 {
-                    string androidDefineSymbols = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android);
-                    string iosDefineSymbols = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.iOS);
+                    string androidDefineSymbols = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Android);
+                    string iosDefineSymbols = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.iOS);
 
-                    PlayerSettings.SetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android, AddCompilerDefines(androidDefineSymbols, "DeveloperMode"));
-                    PlayerSettings.SetScriptingDefineSymbolsForGroup(BuildTargetGroup.iOS, AddCompilerDefines(iosDefineSymbols, "DeveloperMode"));
+                    PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.Android, AddCompilerDefines(androidDefineSymbols, "DeveloperMode"));
+                    PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.iOS, AddCompilerDefines(iosDefineSymbols, "DeveloperMode"));
 
                     developerMode = true;
                 }

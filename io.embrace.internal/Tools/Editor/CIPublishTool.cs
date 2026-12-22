@@ -52,7 +52,8 @@ namespace EmbraceSDK
 
                 string packageFileName = $"EmbraceSDK_{packageVersion}.unitypackage";
 
-                AssetDatabase.ExportPackage(exportedPackageAssetList.ToArray(), packageFileName, ExportPackageOptions.Recurse);
+                UnityEditor.AssetPackage.Package.Export(new UnityEditor.AssetPackage.ExportPackageParameters(
+                    exportedPackageAssetList.ToArray(), packageFileName, null, ExportPackageOptions.Recurse));
 
                 Debug.Log("Successfully exported package");
             }

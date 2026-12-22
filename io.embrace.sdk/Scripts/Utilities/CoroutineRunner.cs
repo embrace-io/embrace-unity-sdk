@@ -34,7 +34,7 @@ namespace EmbraceSDK.Utilities
             {
                 if (instance == null)
                 {
-                    instance = FindObjectOfType<CoroutineRunner>();
+                    instance = FindAnyObjectByType<CoroutineRunner>();
 
                     if (instance == null)
                     {

@@ -1,3 +1,6 @@
+// DEVELOPMENT_BUILD is deprecated in Unity 6.7 (UAC0009), but the per-build-type log silencing below is a
+// compile-time feature that has no direct managed-code-variant equivalent, so we keep it and suppress the warning.
+#pragma warning disable UAC0009
 #if (UNITY_EDITOR && EMBRACE_SILENCE_EDITOR_TYPE_LOG) || (DEVELOPMENT_BUILD && EMBRACE_SILENCE_DEV_TYPE_LOG) || (!UNITY_EDITOR && !DEVELOPMENT_BUILD && EMBRACE_SILENCE_RELEASE_TYPE_LOG)
     #define EMBRACE_SILENCE_TYPE_LOG
 #endif
@@ -9,6 +12,7 @@
 #if (UNITY_EDITOR && EMBRACE_SILENCE_EDITOR_TYPE_ERROR) || (DEVELOPMENT_BUILD && EMBRACE_SILENCE_DEV_TYPE_ERROR) || (!UNITY_EDITOR && !DEVELOPMENT_BUILD && EMBRACE_SILENCE_RELEASE_TYPE_ERROR)
     #define EMBRACE_SILENCE_TYPE_ERROR
 #endif
+#pragma warning restore UAC0009
 
 #if !EMBRACE_SILENCE_TYPE_LOG || !EMBRACE_SILENCE_TYPE_WARNING || !EMBRACE_SILENCE_TYPE_ERROR
     #define EMBRACE_LOG_ENABLED

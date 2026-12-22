@@ -39,7 +39,7 @@ namespace EmbraceSDK.Instrumentation
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         public static void OnSceneLoad()
         {
-            if (!FindFirstObjectByType<EmbraceMemoryMonitorMonobehaviour>())
+            if (!FindAnyObjectByType<EmbraceMemoryMonitorMonobehaviour>())
             {
                 var go = new GameObject("EmbraceMemoryMonitor");
                 var instance = go.AddComponent<EmbraceMemoryMonitorMonobehaviour>();

@@ -8,7 +8,9 @@ namespace EmbraceSDK.Editor
 {
     internal static class AutoFPSSettingsIMGUI
     {
+        #if EMBRACE_AUTO_INSTRUMENTATION_FPS_CAPTURE
         private static bool _shouldApply = false;
+        #endif
         
         [SettingsProvider]
         public static SettingsProvider CreateAutoFPSSettingsProvider()

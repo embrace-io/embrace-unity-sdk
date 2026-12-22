@@ -125,11 +125,7 @@ namespace EmbraceSDK
         /// <returns></returns>
         public static Embrace Create()
         {
-            #if UNITY_2022_3_OR_NEWER
-            var embraceInstance = FindObjectOfType<Embrace>();
-            #else
-            var embraceInstance = FindObjectOfType<Embrace>();
-            #endif
+            var embraceInstance = FindAnyObjectByType<Embrace>();
             if (embraceInstance != null)
             {
                 DestroyImmediate(embraceInstance.gameObject);
@@ -531,7 +527,7 @@ namespace EmbraceSDK
             {
                 Provider?.AddSessionProperty(key, value, permanent);
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 Provider?.AddSessionProperty(key, value, permanent);
             }
