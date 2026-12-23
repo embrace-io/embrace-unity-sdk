@@ -170,6 +170,10 @@ namespace EmbraceSDK.Tests
                 yield return NetworkCapture.SendWebRequest(request);
                 attachedTraceparent = request.GetRequestHeader("traceparent");
                 error = GetExpectedErrorMessage(request);
+
+                // NetworkCapture logs from the operation's completed callback, which can fire after this coroutine
+                // resumes. Disposing the request before then makes the log silently drop, so wait for it here.
+                yield return WaitForNetworkRequestRecorded(5f);
             }
 
             Assert.IsTrue(NetworkCapture.IsValidTraceparent(attachedTraceparent));
@@ -197,6 +201,18 @@ namespace EmbraceSDK.Tests
                         Arg.Any<long>(),
                         Arg.Any<int>(),
                         attachedTraceparent);
+            }
+        }
+
+        private IEnumerator WaitForNetworkRequestRecorded(float timeoutSeconds)
+        {
+            float deadline = Time.realtimeSinceStartup + timeoutSeconds;
+            while (Time.realtimeSinceStartup < deadline &&
+                   !Embrace.Instance.provider.ReceivedCalls().Any(call =>
+                       call.GetMethodInfo().Name == nameof(IEmbraceProvider.RecordCompletedNetworkRequest) ||
+                       call.GetMethodInfo().Name == nameof(IEmbraceProvider.RecordIncompleteNetworkRequest)))
+            {
+                yield return null;
             }
         }
 
