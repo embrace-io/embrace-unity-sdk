@@ -164,23 +164,40 @@ namespace EmbraceSDK.Tests
             Embrace.Instance.StartSDK();
 
             string attachedTraceparent;
+            string error;
             using (UnityWebRequest request = UnityWebRequest.Get(GET_URL))
             {
                 yield return NetworkCapture.SendWebRequest(request);
                 attachedTraceparent = request.GetRequestHeader("traceparent");
+                error = GetExpectedErrorMessage(request);
             }
 
             Assert.IsTrue(NetworkCapture.IsValidTraceparent(attachedTraceparent));
 
-            Embrace.Instance.provider.Received()
-                .RecordCompletedNetworkRequest(GET_URL,
-                    HTTPMethod.GET,
-                    Arg.Any<long>(),
-                    Arg.Any<long>(),
-                    Arg.Any<long>(),
-                    Arg.Any<long>(),
-                    Arg.Any<int>(),
-                    attachedTraceparent);
+            // This test hits a live URL, so a transient connection error on CI routes the request through
+            // the incomplete path instead. Either way, the attached traceparent must be the one forwarded.
+            if (error != string.Empty)
+            {
+                Embrace.Instance.provider.Received()
+                    .RecordIncompleteNetworkRequest(GET_URL,
+                        HTTPMethod.GET,
+                        Arg.Any<long>(),
+                        Arg.Any<long>(),
+                        error,
+                        attachedTraceparent);
+            }
+            else
+            {
+                Embrace.Instance.provider.Received()
+                    .RecordCompletedNetworkRequest(GET_URL,
+                        HTTPMethod.GET,
+                        Arg.Any<long>(),
+                        Arg.Any<long>(),
+                        Arg.Any<long>(),
+                        Arg.Any<long>(),
+                        Arg.Any<int>(),
+                        attachedTraceparent);
+            }
         }
 
         private void AssertAgainstNetworkRequestProvider(string url, HTTPMethod method, long startTime, long endTime, long bytesin, long bytesout, int statusCode, string error)
