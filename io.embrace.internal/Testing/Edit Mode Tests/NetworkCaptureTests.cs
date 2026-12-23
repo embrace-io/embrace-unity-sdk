@@ -164,40 +164,25 @@ namespace EmbraceSDK.Tests
             Embrace.Instance.StartSDK();
 
             string attachedTraceparent;
-            string error;
             using (UnityWebRequest request = UnityWebRequest.Get(GET_URL))
             {
                 yield return NetworkCapture.SendWebRequest(request);
                 attachedTraceparent = request.GetRequestHeader("traceparent");
-                error = GetExpectedErrorMessage(request);
 
                 yield return WaitForNetworkRequestRecorded(5f);
             }
 
             Assert.IsTrue(NetworkCapture.IsValidTraceparent(attachedTraceparent));
 
-            if (error != string.Empty)
-            {
-                Embrace.Instance.provider.Received()
-                    .RecordIncompleteNetworkRequest(GET_URL,
-                        HTTPMethod.GET,
-                        Arg.Any<long>(),
-                        Arg.Any<long>(),
-                        error,
-                        attachedTraceparent);
-            }
-            else
-            {
-                Embrace.Instance.provider.Received()
-                    .RecordCompletedNetworkRequest(GET_URL,
-                        HTTPMethod.GET,
-                        Arg.Any<long>(),
-                        Arg.Any<long>(),
-                        Arg.Any<long>(),
-                        Arg.Any<long>(),
-                        Arg.Any<int>(),
-                        attachedTraceparent);
-            }
+            Embrace.Instance.provider.Received()
+                .RecordCompletedNetworkRequest(GET_URL,
+                    HTTPMethod.GET,
+                    Arg.Any<long>(),
+                    Arg.Any<long>(),
+                    Arg.Any<long>(),
+                    Arg.Any<long>(),
+                    Arg.Any<int>(),
+                    attachedTraceparent);
         }
 
         private IEnumerator WaitForNetworkRequestRecorded(float timeoutSeconds)
