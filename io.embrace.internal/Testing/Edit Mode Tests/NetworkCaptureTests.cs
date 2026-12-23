@@ -171,15 +171,11 @@ namespace EmbraceSDK.Tests
                 attachedTraceparent = request.GetRequestHeader("traceparent");
                 error = GetExpectedErrorMessage(request);
 
-                // NetworkCapture logs from the operation's completed callback, which can fire after this coroutine
-                // resumes. Disposing the request before then makes the log silently drop, so wait for it here.
                 yield return WaitForNetworkRequestRecorded(5f);
             }
 
             Assert.IsTrue(NetworkCapture.IsValidTraceparent(attachedTraceparent));
 
-            // This test hits a live URL, so a transient connection error on CI routes the request through
-            // the incomplete path instead. Either way, the attached traceparent must be the one forwarded.
             if (error != string.Empty)
             {
                 Embrace.Instance.provider.Received()
