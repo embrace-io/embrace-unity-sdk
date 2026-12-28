@@ -168,6 +168,8 @@ namespace EmbraceSDK.Tests
             {
                 yield return NetworkCapture.SendWebRequest(request);
                 attachedTraceparent = request.GetRequestHeader("traceparent");
+
+                yield return WaitForNetworkRequestRecorded(5f);
             }
 
             Assert.IsTrue(NetworkCapture.IsValidTraceparent(attachedTraceparent));
@@ -181,6 +183,18 @@ namespace EmbraceSDK.Tests
                     Arg.Any<long>(),
                     Arg.Any<int>(),
                     attachedTraceparent);
+        }
+
+        private IEnumerator WaitForNetworkRequestRecorded(float timeoutSeconds)
+        {
+            float deadline = Time.realtimeSinceStartup + timeoutSeconds;
+            while (Time.realtimeSinceStartup < deadline &&
+                   !Embrace.Instance.provider.ReceivedCalls().Any(call =>
+                       call.GetMethodInfo().Name == nameof(IEmbraceProvider.RecordCompletedNetworkRequest) ||
+                       call.GetMethodInfo().Name == nameof(IEmbraceProvider.RecordIncompleteNetworkRequest)))
+            {
+                yield return null;
+            }
         }
 
         private void AssertAgainstNetworkRequestProvider(string url, HTTPMethod method, long startTime, long endTime, long bytesin, long bytesout, int statusCode, string error)
