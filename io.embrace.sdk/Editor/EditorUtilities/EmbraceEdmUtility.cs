@@ -116,7 +116,7 @@ namespace EmbraceSDK.EditorView
                                                                 | BindingFlags.Public
                                                                 | BindingFlags.GetProperty;
 
-            foreach (Assembly assembly in UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies())
+            foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
             {
                 PropertyInfo versionProperty = assembly
                     .GetTypes()

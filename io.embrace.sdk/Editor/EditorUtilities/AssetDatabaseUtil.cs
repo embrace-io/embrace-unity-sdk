@@ -376,12 +376,13 @@ namespace EmbraceSDK.EditorView
         public static T[] GetInstances<T>()
         {
             List<Type> types = new List<Type>();
-            foreach (var assembly in UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies())
+            var assemblies = AppDomain.CurrentDomain.GetAssemblies();
+            for (int i = 0; i < assemblies.Length; ++i)
             {
                 Type[] assemblyTypes;
                 try
                 {
-                    assemblyTypes = assembly.GetTypes();
+                    assemblyTypes = assemblies[i].GetTypes();
                 }
                 catch (Exception)
                 {
