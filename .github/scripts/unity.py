@@ -478,12 +478,6 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--quiet", action="store_true")
     parser.add_argument("--version", type=str, required=True)
-    parser.add_argument(
-        "--project",
-        type=str,
-        required=True,
-        help="Name of the project folder in UnityProjects to build or test (set by PROJECT in the Makefile).",
-    )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     install_parser = subparsers.add_parser("install")
@@ -500,6 +494,12 @@ def main() -> None:
 
     build_parser = subparsers.add_parser("build")
     build_parser.add_argument(
+        "--project",
+        type=str,
+        required=True,
+        help="Name of the project folder in UnityProjects to build (set by PROJECT in the Makefile).",
+    )
+    build_parser.add_argument(
         "--skip-license",
         dest="license",
         action="store_false",
@@ -508,6 +508,12 @@ def main() -> None:
     )
 
     test_parser = subparsers.add_parser("test")
+    test_parser.add_argument(
+        "--project",
+        type=str,
+        required=True,
+        help="Name of the project folder in UnityProjects to test (set by PROJECT in the Makefile).",
+    )
     test_parser.add_argument(
         "--skip-coverage",
         dest="coverage",

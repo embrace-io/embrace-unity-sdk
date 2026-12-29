@@ -79,7 +79,7 @@ endif
 
 # Run the Unity tests.
 test:
-	python3 .github/scripts/unity.py --version "$(EDITOR_VERSION)" --project "$(PROJECT)" test $(EXTRA_TEST_ARGS)
+	python3 .github/scripts/unity.py --version "$(EDITOR_VERSION)" test --project "$(PROJECT)" $(EXTRA_TEST_ARGS)
 
 # Uninstall the Unity editor. This is used by the GitHub workflows.
 uninstall_editor:
@@ -87,7 +87,7 @@ uninstall_editor:
 
 # Build the Unity package for the Embrace Unity SDK.
 $(UNITY_SDK_UNITYPACKAGE): build_source_generator install_ios_dependencies
-	python3 .github/scripts/unity.py --version $(EDITOR_VERSION) --project "$(PROJECT)" build $(EXTRA_BUILD_ARGS)
+	python3 .github/scripts/unity.py --version $(EDITOR_VERSION) build --project "$(PROJECT)" $(EXTRA_BUILD_ARGS)
 	
 # Download the support zile file and extract the run.sh and embrace_symbol_upload.darwin
 install_ios_dependencies:
