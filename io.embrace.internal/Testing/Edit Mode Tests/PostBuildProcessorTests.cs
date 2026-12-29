@@ -194,8 +194,10 @@ namespace EmbraceSDK.Tests
             Assert.IsNotNull(testConfig.AppId);
             Assert.IsNotNull(testConfig.SymbolUploadApiToken);
 
-            var userValue = EditorUserBuildSettings.androidCreateSymbolsZip;
-            EditorUserBuildSettings.androidCreateSymbolsZip = true;
+            var userSymbolLevel = UnityEditor.Android.UserBuildSettings.DebugSymbols.level;
+            var userSymbolFormat = UnityEditor.Android.UserBuildSettings.DebugSymbols.format;
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.level = Unity.Android.Types.DebugSymbolLevel.SymbolTable;
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.format = Unity.Android.Types.DebugSymbolFormat.Zip;
             
             BuildPlayerOptions buildPlayerOptions = new BuildPlayerOptions();
             buildPlayerOptions.scenes = new[] { "Assets/Scenes/SampleScene.unity" };
@@ -214,7 +216,8 @@ namespace EmbraceSDK.Tests
             //
 
             TestHelper.ConfigRestore(defaultConfig);
-            EditorUserBuildSettings.androidCreateSymbolsZip = userValue;
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.level = userSymbolLevel;
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.format = userSymbolFormat;
         }
 
         private BuildResult BuildAndroid(BuildPlayerOptions buildPlayerOptions)
