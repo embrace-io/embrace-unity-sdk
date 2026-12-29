@@ -72,8 +72,12 @@ namespace EmbraceSDK.EditorView
                 else
                 {
                     // We now check if the path matches
-                    EmbraceGradleUtility.TryReadGradleTemplate(EmbraceGradleUtility.LauncherTemplatePath,
-                        out string launcherTemplate);
+                    if (!EmbraceGradleUtility.TryReadGradleTemplate(EmbraceGradleUtility.LauncherTemplatePath,
+                            out string launcherTemplate))
+                    {
+                        EmbraceLogger.LogWarning($"No launcher gradle template found at {EmbraceGradleUtility.LauncherTemplatePath}; skipping the custom symbols path setup.");
+                        return;
+                    }
 
                     var match = Regex.Match(launcherTemplate, EMBRACE_CUSTOM_SYMBOLS_PATTERN);
                     if (!match.Success)
