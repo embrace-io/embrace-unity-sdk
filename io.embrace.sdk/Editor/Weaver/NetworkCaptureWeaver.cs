@@ -16,14 +16,9 @@ namespace EmbraceSDK.Editor.Weaver
     /// </summary>
     public class NetworkCaptureWeaver : IEmbraceWeaver
     {
-        // UnityWebRequests are captured by the native SDK on iOS/tvOS, so we only want to weave capture code for
-        // that type if we're on a different platform, or if we're in a version of Unity for which we can
-        // also capture data processing errors for specialty request types (eg UnityWebRequestTexture)
-        #if (!UNITY_IOS && !UNITY_TVOS) || UNITY_2020_1_OR_NEWER
         private const string UNITY_WEB_REQUEST_SEND_WEB_REQUEST_FULL_NAME = "UnityEngine.Networking.UnityWebRequestAsyncOperation UnityEngine.Networking.UnityWebRequest::SendWebRequest()";
         private const string UNITY_WEB_REQUEST_DISPOSE_FULL_NAME = "System.Void UnityEngine.Networking.UnityWebRequest::Dispose()";
         private const string IDISPOSABLE_DISPOSE_FULL_NAME = "System.Void System.IDisposable::Dispose()";
-        #endif
 
         private const string HTTP_CLIENT_CTOR_FULL_NAME = "System.Void System.Net.Http.HttpClient::.ctor()";
         private const string HTTP_CLIENT_CTOR_WITH_HANDLER_FULL_NAME = "System.Void System.Net.Http.HttpClient::.ctor(System.Net.Http.HttpMessageHandler)";
@@ -38,9 +33,9 @@ namespace EmbraceSDK.Editor.Weaver
             _wrappedFuncs = new[]
             {
                 // UnityWebRequests are captured by the native SDK on iOS/tvOS, so we only want to weave capture code for
-                // that type if we're on a different platform, or if we're in a version of Unity that for which we can
-                // also capture data processing errors for specialty request types (eg UnityWebRequestTexture)
-                #if (!UNITY_IOS && !UNITY_TVOS) || (UNITY_2020_1_OR_NEWER && EMBRACE_CAPTURE_DATA_PROCESSING_ERRORS)
+                // that type if we're on a different platform, or if we're also capturing data processing errors for
+                // specialty request types (eg UnityWebRequestTexture)
+                #if (!UNITY_IOS && !UNITY_TVOS) || EMBRACE_CAPTURE_DATA_PROCESSING_ERRORS
                 // Replace all calls to UnityWebRequest.SendWebRequest with NetworkCapture.SendWebRequest
                 new EmbraceWeaverUtilities.FunctionWrapper()
                 {

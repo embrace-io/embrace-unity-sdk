@@ -50,10 +50,10 @@ jobs:
       - name: Cache Library folder
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ./UnityProjects/2021/Library
-          key: Library-2021-Android
+          path: ./UnityProjects/6_LTS/Library
+          key: Library-6_LTS-Android
           restore-keys: |
-            Library-2021-
+            Library-6_LTS-
             Library-
       - name: Build .unitypackage
         env:

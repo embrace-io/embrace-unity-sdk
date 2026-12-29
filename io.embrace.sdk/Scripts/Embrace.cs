@@ -79,11 +79,7 @@ namespace EmbraceSDK
                     return _instance;
                 }
 
-                #if UNITY_2022_3_OR_NEWER
                 Embrace embrace = FindAnyObjectByType<Embrace>();
-                #else
-                Embrace embrace = FindObjectOfType<Embrace>();
-                #endif
                 if (embrace == null)
                 {
                     var go = new GameObject { name = "Embrace" };

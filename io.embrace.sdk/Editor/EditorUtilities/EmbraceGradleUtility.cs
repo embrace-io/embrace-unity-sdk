@@ -23,9 +23,7 @@ namespace EmbraceSDK.EditorView
         private const string MAIN_GRADLE_TEMPLATE_PATH = "Plugins/Android/mainTemplate.gradle";
         private const string GRADLE_PROPERTIES_FILE_NAME = "gradle.properties";
         private const string GRADLE_PROPERTIES_TEMPLATE_PATH = "Plugins/Android/gradleTemplate.properties";
-        #if UNITY_2022_2_OR_NEWER
         private const string SETTINGS_TEMPLATE_PATH = "Plugins/Android/settingsTemplate.gradle";
-        #endif
 
         // Regex groups
         private const string DEPENDENCY_GROUP_NAME = "dependency";
@@ -38,9 +36,7 @@ namespace EmbraceSDK.EditorView
         public static string BaseProjectTemplatePath { get; } = Path.Combine(Application.dataPath, BASE_PROJECT_GRADLE_TEMPLATE_PATH);
         public static string LauncherTemplatePath { get; } = Path.Combine(Application.dataPath, LAUNCHER_TEMPLATE_PATH);
         public static string GradlePropertiesPath { get; } = Path.Combine(Application.dataPath, GRADLE_PROPERTIES_TEMPLATE_PATH);
-        #if UNITY_2022_2_OR_NEWER
         public static string SettingsTemplatePath { get; } = Path.Combine(Application.dataPath, SETTINGS_TEMPLATE_PATH);
-        #endif
         public static string MainTemplatePath { get; } = Path.Combine(Application.dataPath, MAIN_GRADLE_TEMPLATE_PATH);
 
         /// <summary>

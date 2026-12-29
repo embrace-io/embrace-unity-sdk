@@ -99,7 +99,7 @@ def main() -> None:
     if args.command == "apple-sdk-version":
         print(get_apple_sdk_version())
     elif args.command == "editor-versions":
-        versions = get_editor_versions(args.project or ["2021", "2022"])
+        versions = get_editor_versions(args.project or ["6_LTS"])
         if args.field:
             field: Literal["project", "version", "changeset"] = args.field
             print("\n".join(v[field] for v in versions))

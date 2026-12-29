@@ -149,7 +149,6 @@ namespace EmbraceSDK.Tests
             Assert.DoesNotThrow(EmbraceGradleUtility.VerifyIfSwazzlerAndBugshakeArePresentSimultaneously);
         }
         
-        #if UNITY_2022_2_OR_NEWER
         [Test, TestMustExpectAllLogs]
         public void TryReadSettingsGradle_DoesNotThrow()
         {
@@ -162,7 +161,6 @@ namespace EmbraceSDK.Tests
             Assert.IsTrue(result);
             Assert.IsFalse(string.IsNullOrWhiteSpace(gradleSource));
         }
-        #endif
 
         public class SetGradleProperties
         {

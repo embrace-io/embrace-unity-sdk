@@ -47,14 +47,12 @@ namespace EmbraceSDK.Editor.Weaver
             defaultValue = false,
         };
 
-#if UNITY_2020_1_OR_NEWER
         private ScriptingDefineSettingsItem _captureDataProcessingErrors = new ScriptingDefineSettingsItem()
         {
             symbol = NetworkCapture.EMBRACE_CAPTURE_DATA_PROCESSING_ERRORS,
             guiContent = new GUIContent("Capture Data Processing Errors", EmbraceTooltips.CaptureDataProcessingErrors),
             defaultValue = false,
         };
-#endif
 
         private ScriptingDefineSettingsItem _weaverVerboseLoggingSetting = new ScriptingDefineSettingsItem()
         {
@@ -91,9 +89,7 @@ namespace EmbraceSDK.Editor.Weaver
             {
                 _defineUtil.GUILayoutSetting(_disableWeavingInEditorSetting);
 
-                #if UNITY_2020_1_OR_NEWER
                 _defineUtil.GUILayoutSetting(_captureDataProcessingErrors);
-                #endif
 
                 _defineUtil.GUILayoutSetting(_weaverVerboseLoggingSetting);
 

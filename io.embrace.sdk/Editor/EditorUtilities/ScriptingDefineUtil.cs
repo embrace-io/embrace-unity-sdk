@@ -258,23 +258,14 @@ namespace EmbraceSDK.EditorView
         {
             public string GetScriptingDefineSymbolsForGroup(BuildTargetSpecifier specifier)
             {
-                #if UNITY_2021_3_OR_NEWER
                 return PlayerSettings.GetScriptingDefineSymbols(ConvertToUnityType(specifier));
-                #else
-                return PlayerSettings.GetScriptingDefineSymbolsForGroup(ConvertToUnityType(specifier));
-                #endif
             }
 
             public void SetScriptingDefineSymbolsForGroup(BuildTargetSpecifier specifier, string symbols)
             {
-                #if UNITY_2021_3_OR_NEWER
                 PlayerSettings.SetScriptingDefineSymbols(ConvertToUnityType(specifier), symbols);
-                #else
-                PlayerSettings.SetScriptingDefineSymbolsForGroup(ConvertToUnityType(specifier), symbols);
-                #endif
             }
             
-            #if UNITY_2021_3_OR_NEWER
             private NamedBuildTarget ConvertToUnityType(BuildTargetSpecifier spec)
             {
                 switch (spec)
@@ -287,20 +278,6 @@ namespace EmbraceSDK.EditorView
                         throw new ArgumentException("Embrace::BuildTargetSpecifier has no mapping");
                 }
             }
-            #else
-            private BuildTargetGroup ConvertToUnityType(BuildTargetSpecifier spec)
-            {
-                switch (spec)
-                {
-                    case BuildTargetSpecifier.Android:
-                        return BuildTargetGroup.Android;
-                    case BuildTargetSpecifier.iOS:
-                        return BuildTargetGroup.iOS;
-                    default:
-                        throw new ArgumentException("Embrace::BuildTargetSpecifier has no mapping");
-                }
-            }
-            #endif
         }
     }
 }

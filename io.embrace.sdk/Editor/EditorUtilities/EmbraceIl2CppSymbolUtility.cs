@@ -135,11 +135,7 @@ namespace EmbraceSDK.EditorView
             return false;
 #else
 #if UNITY_ANDROID
-#if UNITY_2021_3_OR_NEWER
             if (PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android) != ScriptingImplementation.IL2CPP)
-#else
-            if(PlayerSettings.GetScriptingBackend(BuildTargetGroup.Android) != ScriptingImplementation.IL2CPP)
-#endif
             {
                 return false;
             }
@@ -305,37 +301,9 @@ namespace EmbraceSDK.EditorView
         internal static string GetIl2CppSourceOutputPath(string buildOutputPath)
         {
 #if UNITY_IOS
-#if UNITY_2022_1_OR_NEWER
             return Path.Combine(AssetDatabaseUtil.ProjectDirectory, "Library/Bee/artifacts/iOS/il2cppOutput/cpp/");
-#else
-            return Path.Combine(buildOutputPath, "Classes/Native");
-#endif
 #elif UNITY_ANDROID
-        #if UNITY_2021_1_OR_NEWER
             return Path.Combine(AssetDatabaseUtil.ProjectDirectory, "Library/Bee/artifacts/Android/il2cppOutput/cpp/");
-        #elif UNITY_2020_1_OR_NEWER
-            string cachePath = Path.Combine(AssetDatabaseUtil.ProjectDirectory, "Library/Il2cppBuildCache/Android");
-            DirectoryInfo cacheDirectory = new DirectoryInfo(cachePath);
-            DirectoryInfo sourceDirectory = cacheDirectory.EnumerateDirectories()
-                .FirstOrDefault((d) => Directory.Exists(Path.Combine(d.FullName, "il2cppOutput/Symbols")));
-            if (sourceDirectory == null || !sourceDirectory.Exists)
-            {
-                DirectoryInfo[] subDirs = cacheDirectory.GetDirectories();
-                if (subDirs.Length > 0)
-                {
-                    return Path.Combine(subDirs[0].FullName, "il2cppOutput/");
-                }
-
-                return Path.Combine(cachePath, "il2cppOutput/");
-            }
-            return Path.Combine(sourceDirectory.FullName, "il2cppOutput/");
-        #else
-            if (Application.platform == RuntimePlatform.LinuxEditor)
-            {
-                return Path.Combine(AssetDatabaseUtil.ProjectDirectory, "Temp/StagingArea/Il2Cpp/il2cppOutput");
-            }
-            return Path.Combine(AssetDatabaseUtil.ProjectDirectory, "Temp/StagingArea/Il2cpp/il2cppOutput");
-        #endif
 #else
             return buildOutputPath;
 #endif

@@ -4,7 +4,6 @@ using System.Text.RegularExpressions;
 
 namespace EmbraceSDK.Validators
 {
-    #if UNITY_2022_2_OR_NEWER
     public static class AndroidSettingsTemplateValidator
     {
         private static Regex repositoriesRegex = new Regex(@"repositories {.*(\s+.+\s+)+}");
@@ -22,5 +21,4 @@ namespace EmbraceSDK.Validators
             return allRepositoriesValid;
         }
     }
-    #endif
 }

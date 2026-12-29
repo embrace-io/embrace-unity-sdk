@@ -17,12 +17,8 @@ namespace EmbraceSDK.EditorView
             GettingStartedErrorLauncherTemplateMissingPluginImport,
             GettingStartedErrorGradlePropertiesTemplateMissingAndroidX,
             GettingStartedErrorGradlePropertiesTemplateMissingJetifier,
-            #if UNITY_2022_2_OR_NEWER
             GettingStartedErrorSettingsTemplateMissing,
             GettingStartedErrorSettingsTemplateMissingMavenCentral,
-            #else
-            GettingStartedErrorBaseProjectTemplateMissingMavenCentral,
-            #endif
         }
 
         Dictionary<GUIContentIdentifier, (GUIContent content, GUIStyle style)> guiContentMap = new Dictionary<GUIContentIdentifier, (GUIContent, GUIStyle)>();
@@ -147,7 +143,6 @@ namespace EmbraceSDK.EditorView
                                     }
                             });
                     break;
-                #if UNITY_2022_2_OR_NEWER
                 case GUIContentIdentifier.GettingStartedErrorSettingsTemplateMissing:
                     guiContentMap[GUIContentIdentifier.GettingStartedErrorSettingsTemplateMissing] = 
                         (new GUIContent("Settings Template Override Missing"), 
@@ -174,21 +169,6 @@ namespace EmbraceSDK.EditorView
                                     }
                             });
                     break;
-                #else
-                case GUIContentIdentifier.GettingStartedErrorBaseProjectTemplateMissingMavenCentral:
-                    guiContentMap[GUIContentIdentifier.GettingStartedErrorBaseProjectTemplateMissingMavenCentral] = 
-                        (new GUIContent("Missing Maven Central Repository Declaration in Base Project Template"), 
-                            new GUIStyle(StaticStyleConfigs.WarningBoxStyle.guiStyle)
-                            {
-                                alignment = TextAnchor.MiddleCenter, normal =
-                                    new GUIStyleState()
-                                    {
-                                        textColor = new Color(220f/ 255f, 93f/255f, 105f/255f, 1),
-                                        background = StaticStyleConfigs.DefaultTextStyle.guiStyle.normal.background,
-                                    }
-                            });
-                    break;
-                #endif
             }
         }
     }

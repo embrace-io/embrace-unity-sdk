@@ -329,8 +329,7 @@ namespace EmbraceSDK.Tests
             Assert.IsTrue(File.Exists(filePath));
         }
 
-#if UNITY_2020_1_OR_NEWER && !EMBRACE_DISABLE_IL2CPP_SYMBOL_MAPPING
-        // Unity 2019 does not generate this file properly, so we can only test if it matches ours in 2020+
+#if !EMBRACE_DISABLE_IL2CPP_SYMBOL_MAPPING
         [Test, Order(2)]
 #if UNITY_EDITOR_OSX
         // CPU lightmapping is not supported on macOS arm64, and recompiling
@@ -416,9 +415,7 @@ namespace EmbraceSDK.Tests
             TestHelper.ConfigRestore(defaultConfig);
         }
 
-        // In Unity 2019.3 the iOS target was split into two targets, a launcher and the framework.
-        // We have to be able to integrate with both target setups.
-#if UNITY_2019_3_OR_NEWER
+        // The iOS project has two targets, a launcher and the framework, and we integrate with both.
         private static string[] GetProjectNames(PBXProject project)
         {
             return new[]
@@ -427,15 +424,6 @@ namespace EmbraceSDK.Tests
                 project.GetUnityFrameworkTargetGuid()
             };
         }
-#else
-        private static string[] GetProjectNames(PBXProject project)
-        {
-            return new[]
-            {
-                project.TargetGuidByName(PBXProject.GetUnityTargetName())
-            };
-        }
-#endif
 
         private BuildResult BuildiOS(bool buildSimulator = false)
         {

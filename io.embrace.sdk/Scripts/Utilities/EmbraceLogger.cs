@@ -219,6 +219,21 @@ namespace EmbraceSDK
             _wrappedLogger.LogWarning(tag, message, context);
         }
 
+        /// <summary>
+        /// Logs a warning only in the Editor and in development builds. This is a runtime check, so it applies
+        /// to the build type of the player rather than the calling script's compile-time defines.
+        /// </summary>
+        #if EMBRACE_SILENCE_TYPE_WARNING
+        [Conditional(EMBRACE_FALSE)]
+        #endif
+        internal static void LogWarningInDebugBuild(object message)
+        {
+            if (Debug.isDebugBuild)
+            {
+                _wrappedLogger.LogWarning(LOG_TAG, message);
+            }
+        }
+
         #if EMBRACE_SILENCE_TYPE_ERROR
         [Conditional(EMBRACE_FALSE)]
         #endif

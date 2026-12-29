@@ -30,7 +30,7 @@ namespace EmbraceSDK.Tests
                 yield return PressButton(DemoConstants.BUTTON_NAME_PROPERTIES_ADD);
             }
 
-            PropertiesItemView[] itemViews = GameObject.FindObjectsOfType<PropertiesItemView>();
+            PropertiesItemView[] itemViews = Object.FindObjectsByType<PropertiesItemView>(FindObjectsSortMode.InstanceID);
             for (int i = 0; i < itemViews.Length; i++)
             {
                 PropertiesItemView itemView = itemViews[i];
@@ -45,11 +45,11 @@ namespace EmbraceSDK.Tests
             EMBSeverity severity = EMBSeverity.Error;
             bool allowScreenshot = true;
 
-            LogsDemo demo = GameObject.FindObjectOfType<LogsDemo>();
+            LogsDemo demo = Object.FindAnyObjectByType<LogsDemo>();
             demo.logInputField.text = message;
             demo.EMBSeverityDropdown.value = dropDownValue;
 
-            PropertiesController controller = GameObject.FindObjectOfType<PropertiesController>();
+            PropertiesController controller = Object.FindAnyObjectByType<PropertiesController>();
 
             yield return PressButton(DemoConstants.BUTTON_NAME_SEND);
 

@@ -477,21 +477,7 @@ namespace EmbraceSDK.EditorView
         /// </summary>
         public static void ForceRecompileScripts()
         {
-            #if UNITY_2021_1_OR_NEWER
             CompilationPipeline.RequestScriptCompilation(RequestScriptCompilationOptions.CleanBuildCache);
-            #elif UNITY_2019_3_OR_NEWER
-            CompilationPipeline.RequestScriptCompilation();
-            #else
-            System.Type editorCompilationInterface = typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.Scripting.ScriptCompilation.EditorCompilationInterface");
-            if (editorCompilationInterface != null)
-            {
-                System.Reflection.BindingFlags staticBindingFlags = System.Reflection.BindingFlags.Static |
-                                                                    System.Reflection.BindingFlags.Public |
-                                                                    System.Reflection.BindingFlags.NonPublic;
-                System.Reflection.MethodInfo dirtyAllScriptsMethod = editorCompilationInterface.GetMethod("DirtyAllScripts", staticBindingFlags);
-                dirtyAllScriptsMethod?.Invoke(null, null);
-            }
-            #endif
         }
         #endregion
     }

@@ -15,6 +15,8 @@ namespace Embrace.Tools
     /// </summary>
     internal class DebuggerTool : ToolEditorWindow
     {
+        private const string DEVELOPER_MODE_DEFINE = "DeveloperMode";
+
         public bool developerMode;
 
         private int tabs;
@@ -93,11 +95,7 @@ namespace Embrace.Tools
             {
                 if (GUILayout.Button("Disable Editor Mode"))
                 {
-                    string androidDefineSymbols = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Android);
-                    string iosDefineSymbols = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.iOS);
-
-                    PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.Android, RemoveCompilerDefines(androidDefineSymbols, "DeveloperMode"));
-                    PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.iOS, RemoveCompilerDefines(iosDefineSymbols, "DeveloperMode"));
+                    UpdateMobileDefineSymbols(defines => RemoveCompilerDefines(defines, DEVELOPER_MODE_DEFINE));
 
                     developerMode = false;
                 }
@@ -106,11 +104,7 @@ namespace Embrace.Tools
             {
                 if (GUILayout.Button("Editor Mode"))
                 {
-                    string androidDefineSymbols = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Android);
-                    string iosDefineSymbols = PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.iOS);
-
-                    PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.Android, AddCompilerDefines(androidDefineSymbols, "DeveloperMode"));
-                    PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget.iOS, AddCompilerDefines(iosDefineSymbols, "DeveloperMode"));
+                    UpdateMobileDefineSymbols(defines => AddCompilerDefines(defines, DEVELOPER_MODE_DEFINE));
 
                     developerMode = true;
                 }
@@ -131,7 +125,21 @@ namespace Embrace.Tools
             }
         }
 
-        private string RemoveCompilerDefines(string defines, params string[] toRemove)
+        private static readonly NamedBuildTarget[] MobileBuildTargets = { NamedBuildTarget.Android, NamedBuildTarget.iOS };
+
+        /// <summary>
+        /// Applies <paramref name="update"/> to the scripting define symbols of every mobile build target.
+        /// </summary>
+        private static void UpdateMobileDefineSymbols(System.Func<string, string> update)
+        {
+            foreach (NamedBuildTarget target in MobileBuildTargets)
+            {
+                string defines = PlayerSettings.GetScriptingDefineSymbols(target);
+                PlayerSettings.SetScriptingDefineSymbols(target, update(defines));
+            }
+        }
+
+        private static string RemoveCompilerDefines(string defines, params string[] toRemove)
         {
             List<string> splitDefines = new List<string>(defines.Split(new char[] { ';' }, System.StringSplitOptions.RemoveEmptyEntries));
             foreach (var remove in toRemove)
@@ -140,7 +148,7 @@ namespace Embrace.Tools
             return string.Join(";", splitDefines.ToArray());
         }
 
-        private string AddCompilerDefines(string defines, params string[] toAdd)
+        private static string AddCompilerDefines(string defines, params string[] toAdd)
         {
             List<string> splitDefines = new List<string>(defines.Split(new char[] { ';' }, System.StringSplitOptions.RemoveEmptyEntries));
             foreach (var add in toAdd)

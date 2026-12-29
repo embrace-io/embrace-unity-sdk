@@ -19,12 +19,12 @@ namespace EmbraceSDK.Tests
         {
             yield return LoadScene(DemoConstants.SCENE_NAME_DEMO_HOME, waitSeconds: .25f);
 
-            var totalScenes = GameObject.FindObjectOfType<SceneSelector>().SceneCount;
+            var totalScenes = Object.FindAnyObjectByType<SceneSelector>().SceneCount;
 
             for (int i = 0; i < totalScenes; i++)
             {
                 // Re-acquire scene button references since they are destroyed every time Demo Home is unloaded.
-                SceneButton[] sceneButtons = GameObject.FindObjectsOfType<SceneButton>();
+                SceneButton[] sceneButtons = Object.FindObjectsByType<SceneButton>(FindObjectsSortMode.InstanceID);
 
                 SceneButton sceneButton = sceneButtons[i];
                 sceneButton.GetComponent<Button>().onClick.Invoke();

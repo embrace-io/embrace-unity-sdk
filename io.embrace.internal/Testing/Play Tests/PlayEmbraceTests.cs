@@ -43,7 +43,7 @@ namespace EmbraceSDK.Tests
 
             Embrace embrace = Embrace.Create();
 
-            Embrace[] components = GameObject.FindObjectsOfType<Embrace>();
+            Embrace[] components = Object.FindObjectsByType<Embrace>(FindObjectsSortMode.InstanceID);
             Assert.AreEqual(components.Length, 1);
             Cleanup();
         }
@@ -62,7 +62,7 @@ namespace EmbraceSDK.Tests
 
             Embrace embrace = Embrace.Instance;
 
-            Embrace[] components = GameObject.FindObjectsOfType<Embrace>();
+            Embrace[] components = Object.FindObjectsByType<Embrace>(FindObjectsSortMode.InstanceID);
             Assert.AreEqual(components.Length, 1);
             Cleanup();
         }
@@ -82,7 +82,7 @@ namespace EmbraceSDK.Tests
 
             yield return new WaitForSeconds(1f);
 
-            Embrace[] components = GameObject.FindObjectsOfType<Embrace>();
+            Embrace[] components = Object.FindObjectsByType<Embrace>(FindObjectsSortMode.InstanceID);
             Assert.AreEqual(components.Length, 1);
             Cleanup();
         }

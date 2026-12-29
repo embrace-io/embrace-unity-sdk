@@ -434,7 +434,6 @@ namespace EmbraceSDK.Tests
 
         private string GetExpectedErrorMessage(UnityWebRequest request)
         {
-#if UNITY_2020_1_OR_NEWER
             switch (request.result)
             {
                 case UnityWebRequest.Result.ConnectionError:
@@ -442,9 +441,6 @@ namespace EmbraceSDK.Tests
 
                 default: return string.Empty;
             }
-#else
-            return request.isNetworkError ? (request.error ?? string.Empty) : string.Empty;
-#endif
         }
 
         private string GetExpectedErrorMessage(Task<HttpResponseMessage> task)
