@@ -1,7 +1,12 @@
 PLATFORM = $(shell python3 .github/scripts/vars.py platform)
 
-# The Unity project in UnityProjects/ to build and test with.
-PROJECT ?= 6_LTS
+# The Unity project in UnityProjects/ to build and test with. This is the only
+# place the project is defined; CI and the scripts in .github/scripts read it from here.
+# CI declares PROJECT as an empty env var before `make github_env_vars` fills it,
+# so treat an empty value as unset.
+ifeq ($(strip $(PROJECT)),)
+PROJECT := 6_LTS
+endif
 
 ifeq ($(strip $(EDITOR_VERSION)),)
 # If the editor version is not set, default to the editor used by $(PROJECT).
@@ -18,7 +23,7 @@ UNITY_SDK_UNITYPACKAGE = build/EmbraceSDK_$(UNITY_SDK_VERSION).unitypackage
 
 APPLE_SDK_VERSION ?= $(shell python3 .github/scripts/vars.py apple-sdk-version)
 
-.PHONY: build clean github_env_vars test test_all version build_source_generator install_ios_dependencies
+.PHONY: build clean editor_versions github_env_vars test test_all version build_source_generator install_ios_dependencies
 
 # Build the Unity package for the Embrace Unity SDK.
 build: $(UNITY_SDK_UNITYPACKAGE)
@@ -31,6 +36,10 @@ build_source_generator:
 # Remove ephemeral build artifacts.
 clean:
 	-rm -r build
+
+# Print the editor versions for $(PROJECT) as JSON. This is used by the GitHub test workflow.
+editor_versions:
+	@python3 .github/scripts/vars.py editor-versions --project $(PROJECT)
 
 # Print out environment variables needed by the GitHub build action.
 github_env_vars:

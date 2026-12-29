@@ -81,7 +81,8 @@ def main() -> None:
         "--project",
         type=str,
         action="append",
-        help="If specified, override the project to get the version for.",
+        required=True,
+        help="Project folder in UnityProjects to get the version for (set by PROJECT in the Makefile).",
     )
     editor_versions_parser.add_argument(
         "--field",
@@ -99,7 +100,7 @@ def main() -> None:
     if args.command == "apple-sdk-version":
         print(get_apple_sdk_version())
     elif args.command == "editor-versions":
-        versions = get_editor_versions(args.project or ["6_LTS"])
+        versions = get_editor_versions(args.project)
         if args.field:
             field: Literal["project", "version", "changeset"] = args.field
             print("\n".join(v[field] for v in versions))

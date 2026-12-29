@@ -1,5 +1,6 @@
 ﻿using EmbraceSDK.EditorView;
 using EmbraceSDK;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
@@ -16,6 +17,7 @@ namespace Embrace.Tools
     internal class DebuggerTool : ToolEditorWindow
     {
         private const string DEVELOPER_MODE_DEFINE = "DeveloperMode";
+        private static readonly NamedBuildTarget[] MobileBuildTargets = { NamedBuildTarget.Android, NamedBuildTarget.iOS };
 
         public bool developerMode;
 
@@ -125,12 +127,10 @@ namespace Embrace.Tools
             }
         }
 
-        private static readonly NamedBuildTarget[] MobileBuildTargets = { NamedBuildTarget.Android, NamedBuildTarget.iOS };
-
         /// <summary>
         /// Applies <paramref name="update"/> to the scripting define symbols of every mobile build target.
         /// </summary>
-        private static void UpdateMobileDefineSymbols(System.Func<string, string> update)
+        private static void UpdateMobileDefineSymbols(Func<string, string> update)
         {
             foreach (NamedBuildTarget target in MobileBuildTargets)
             {

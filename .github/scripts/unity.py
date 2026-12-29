@@ -28,8 +28,6 @@ if sys.platform == "win32":
 
 base_path = path.abspath(path.join(path.dirname(__file__), "..", ".."))
 build_path = path.join(base_path, "build")
-# The Unity project used for building and testing. SDK 3.0 supports Unity 6000.0.85f2 and newer.
-DEFAULT_PROJECT = "6_LTS"
 logger = logging.getLogger("unity")
 
 
@@ -483,8 +481,8 @@ def main() -> None:
     parser.add_argument(
         "--project",
         type=str,
-        default=DEFAULT_PROJECT,
-        help="Name of the project folder in UnityProjects to build or test.",
+        required=True,
+        help="Name of the project folder in UnityProjects to build or test (set by PROJECT in the Makefile).",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
