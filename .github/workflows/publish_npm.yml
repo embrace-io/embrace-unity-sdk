@@ -22,6 +22,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Binaries such as Scripts/EmbraceUnitySourceGenerator.dll are stored
+          # in Git LFS. Without this, npm publishes LFS pointer files instead.
+          lfs: true
           persist-credentials: false
 
       - name: Setup Node
@@ -61,6 +64,13 @@ jobs:
         run: |
           npm pack --dry-run --json --ignore-scripts > /tmp/npm-pack.json
           python3 ../.github/scripts/check_meta_files.py /tmp/npm-pack.json
+
+      - name: Validate no packaged file is a Git LFS pointer
+        # A checkout without LFS leaves pointer files in place of binaries
+        # (npm 2.10.0 shipped a pointer instead of the source generator
+        # DLL). Fail before publishing if that happens.
+        working-directory: io.embrace.sdk
+        run: python3 ../.github/scripts/check_lfs_pointers.py /tmp/npm-pack.json .
 
       - name: Publish to npm
         # prepublishOnly (make install_ios_dependencies) runs automatically as
