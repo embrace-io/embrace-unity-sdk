@@ -139,19 +139,12 @@ namespace EmbraceSDK.Tests
 
         private Int32 deterministicGuidIndex = 1;
 
-        // Method for Unity 2021 (no parameters)
-        private string DeterministicGuidGenerator()
+        private string DeterministicGuidGenerator(string identifier)
         {
             var b = BitConverter.GetBytes(deterministicGuidIndex);
             var guid = new Guid(0, 0, 0, new byte[8] { 0, 0, 0, 0, b[3], b[2], b[1], b[0] });
             deterministicGuidIndex++;
             return guid.ToString("N").Substring(8).ToUpper();
-        }
-
-        // Method for Unity 2022+ (takes an identifier)
-        private string DeterministicGuidGeneratorWithIdentifier(string identifier)
-        {
-            return DeterministicGuidGenerator();
         }
 
         [SetUp]
@@ -160,10 +153,7 @@ namespace EmbraceSDK.Tests
             deterministicGuidIndex = 1;
             var pbxGuidType = typeof(PBXProject).Assembly.GetType("UnityEditor.iOS.Xcode.PBX.PBXGUID");
             var guidGeneratorType = pbxGuidType.GetNestedType("GuidGenerator", BindingFlags.NonPublic);
-            var fnName = guidGeneratorType.GetMethod("Invoke").GetParameters().Length == 0
-                    ? nameof(DeterministicGuidGenerator)
-                    : nameof(DeterministicGuidGeneratorWithIdentifier);
-            var fn = Delegate.CreateDelegate(guidGeneratorType, this, fnName);
+            var fn = Delegate.CreateDelegate(guidGeneratorType, this, nameof(DeterministicGuidGenerator));
             var setGuidGeneratorMethod = pbxGuidType
                 .GetMethod("SetGuidGenerator", BindingFlags.NonPublic | BindingFlags.Static);
             setGuidGeneratorMethod.Invoke(null, new object[] { fn });

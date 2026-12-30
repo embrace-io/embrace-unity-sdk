@@ -203,7 +203,7 @@ namespace EmbraceSDK.EditorView
                 EmbraceLogger.LogWarning("Failed to generate the Embrace dependencies XML file.", ex);
                 return false;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 EmbraceLogger.LogWarning("Failed to create the directory for the Embrace dependencies XML file.");
                 return false;

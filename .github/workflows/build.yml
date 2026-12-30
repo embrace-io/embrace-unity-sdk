@@ -20,6 +20,7 @@ jobs:
     env:
       # These environment variables are defined by the `make github_env_vars`
       # command below, but are defined here to satisfy the linter.
+      PROJECT: # Unity project folder in UnityProjects to build with.
       UNITY_SDK_UNITYPACKAGE: # Path to the .unitypackage file output by the build.
       UNITY_SDK_VERSION: # Embrace Unity SDK version to build.
     steps:
@@ -50,10 +51,10 @@ jobs:
       - name: Cache Library folder
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ./UnityProjects/2021/Library
-          key: Library-2021-Android
+          path: ./UnityProjects/${{ env.PROJECT }}/Library
+          key: Library-${{ env.PROJECT }}-Android
           restore-keys: |
-            Library-2021-
+            Library-${{ env.PROJECT }}-
             Library-
       - name: Build .unitypackage
         env:

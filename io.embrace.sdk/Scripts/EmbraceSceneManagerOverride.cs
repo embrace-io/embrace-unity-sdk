@@ -5,7 +5,6 @@ using UnityEngine.SceneManagement;
 
 namespace EmbraceSDK
 {
-#if UNITY_2020_2_OR_NEWER
     /// <summary>
     /// This current solution doesn't REALLY work because customers can override the SceneManagerAPI themselves. We need to find a way to
     /// weave this in at compile time. This is a temporary solution for now.
@@ -54,5 +53,4 @@ namespace EmbraceSDK
             return base.LoadSceneAsyncByNameOrIndex(sceneName, sceneBuildIndex, parameters, mustCompleteNextFrame);
         }
     }
-#endif
 }

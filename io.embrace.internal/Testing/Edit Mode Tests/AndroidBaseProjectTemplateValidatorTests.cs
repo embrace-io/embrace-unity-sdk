@@ -32,18 +32,6 @@ namespace EmbraceSDK.Tests
             File.Delete(TestFilePath);
         }
 
-        #if !UNITY_2022_2_OR_NEWER
-        [Test, Order(0)]
-        public void Validate_ValidFile_ReturnsTrueForFoundImportAndAllRepositoriesValid()
-        {
-            // Arrange & Act
-            var result = AndroidBaseProjectTemplateValidator.Validate(TestFilePath);
-
-            // Assert
-            Assert.IsTrue(result.foundImport);
-            Assert.IsTrue(result.allRepositoriesValid);
-        }
-        #else
         [Test, Order(0)]
         public void Validate_ValidFile_ReturnsTrueForFoundImport()
         {
@@ -53,7 +41,6 @@ namespace EmbraceSDK.Tests
             // Assert
             Assert.IsTrue(result);
         }
-        #endif
 
         [Test]
         public void Validate_MissingClasspath_ReturnsFalseForFoundImport()
@@ -73,52 +60,8 @@ namespace EmbraceSDK.Tests
             var result = AndroidBaseProjectTemplateValidator.Validate(TestFilePath);
 
             // Assert
-            #if !UNITY_2022_2_OR_NEWER
-            Assert.IsFalse(result.foundImport);
-            Assert.IsTrue(result.allRepositoriesValid);
-            #else
             Assert.IsFalse(result);
-            #endif
         }
-
-        #if !UNITY_2022_2_OR_NEWER
-        [Test]
-        public void Validate_InvalidRepository_ReturnsFalseForAllRepositoriesValid()
-        {
-            // Arrange
-            var content = @"
-                dependencies {
-                    classpath 'io.embrace:embrace-swazzler:1.2.3'
-                }
-                repositories {
-                    mavenLocal()
-                    jcenter()
-                }";
-            File.WriteAllText(TestFilePath, content);
-
-            // Act
-            var result = AndroidBaseProjectTemplateValidator.Validate(TestFilePath);
-
-            // Assert
-            Assert.IsTrue(result.foundImport);
-            Assert.IsFalse(result.allRepositoriesValid);
-        }
-        
-
-        [Test]
-        public void Validate_EmptyFile_ReturnsFalseForFoundImportAndAllRepositoriesValid()
-        {
-            // Arrange
-            File.WriteAllText(TestFilePath, string.Empty);
-
-            // Act
-            var result = AndroidBaseProjectTemplateValidator.Validate(TestFilePath);
-
-            // Assert
-            Assert.IsFalse(result.foundImport);
-            Assert.IsFalse(result.allRepositoriesValid);
-        }
-        #endif
 
         [Test]
         public void Validate_NonexistentFile_ThrowsFileNotFoundException()

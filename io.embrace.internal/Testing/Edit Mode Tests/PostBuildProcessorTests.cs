@@ -167,7 +167,8 @@ namespace EmbraceSDK.Tests
         /// <summary>
         /// Test Android build.
         /// </summary>
-        [Test, Order(1), Timeout(600_000)]
+        // A full IL2CPP Android build. On CI with a cold Library cache this can take over 10 minutes.
+        [Test, Order(1), Timeout(1_200_000)]
 #if UNITY_EDITOR_OSX
         // CPU lightmapping is not supported on macOS arm64, and recompiling
         // scripts seems to trigger this to happen, causing an error which causes
@@ -194,8 +195,10 @@ namespace EmbraceSDK.Tests
             Assert.IsNotNull(testConfig.AppId);
             Assert.IsNotNull(testConfig.SymbolUploadApiToken);
 
-            var userValue = EditorUserBuildSettings.androidCreateSymbolsZip;
-            EditorUserBuildSettings.androidCreateSymbolsZip = true;
+            var userSymbolLevel = UnityEditor.Android.UserBuildSettings.DebugSymbols.level;
+            var userSymbolFormat = UnityEditor.Android.UserBuildSettings.DebugSymbols.format;
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.level = Unity.Android.Types.DebugSymbolLevel.SymbolTable;
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.format = Unity.Android.Types.DebugSymbolFormat.Zip;
             
             BuildPlayerOptions buildPlayerOptions = new BuildPlayerOptions();
             buildPlayerOptions.scenes = new[] { "Assets/Scenes/SampleScene.unity" };
@@ -214,7 +217,8 @@ namespace EmbraceSDK.Tests
             //
 
             TestHelper.ConfigRestore(defaultConfig);
-            EditorUserBuildSettings.androidCreateSymbolsZip = userValue;
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.level = userSymbolLevel;
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.format = userSymbolFormat;
         }
 
         private BuildResult BuildAndroid(BuildPlayerOptions buildPlayerOptions)
@@ -329,8 +333,7 @@ namespace EmbraceSDK.Tests
             Assert.IsTrue(File.Exists(filePath));
         }
 
-#if UNITY_2020_1_OR_NEWER && !EMBRACE_DISABLE_IL2CPP_SYMBOL_MAPPING
-        // Unity 2019 does not generate this file properly, so we can only test if it matches ours in 2020+
+#if !EMBRACE_DISABLE_IL2CPP_SYMBOL_MAPPING
         [Test, Order(2)]
 #if UNITY_EDITOR_OSX
         // CPU lightmapping is not supported on macOS arm64, and recompiling
@@ -416,9 +419,7 @@ namespace EmbraceSDK.Tests
             TestHelper.ConfigRestore(defaultConfig);
         }
 
-        // In Unity 2019.3 the iOS target was split into two targets, a launcher and the framework.
-        // We have to be able to integrate with both target setups.
-#if UNITY_2019_3_OR_NEWER
+        // The iOS project has two targets, a launcher and the framework, and we integrate with both.
         private static string[] GetProjectNames(PBXProject project)
         {
             return new[]
@@ -427,15 +428,6 @@ namespace EmbraceSDK.Tests
                 project.GetUnityFrameworkTargetGuid()
             };
         }
-#else
-        private static string[] GetProjectNames(PBXProject project)
-        {
-            return new[]
-            {
-                project.TargetGuidByName(PBXProject.GetUnityTargetName())
-            };
-        }
-#endif
 
         private BuildResult BuildiOS(bool buildSimulator = false)
         {

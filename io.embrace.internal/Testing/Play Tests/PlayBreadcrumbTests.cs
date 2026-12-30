@@ -21,7 +21,7 @@ namespace EmbraceSDK.Tests
 
             yield return PressButton(DemoConstants.SCENE_NAME_BREADCRUMB, waitSeconds: .25f);
 
-            BreadcrumbDemo demo = GameObject.FindObjectOfType<BreadcrumbDemo>();
+            BreadcrumbDemo demo = Object.FindAnyObjectByType<BreadcrumbDemo>();
             demo.breadcrumbInputField.text = DemoConstants.TEST_MESSAGE;
             demo.breadcrumbSendButton.onClick.Invoke();
 

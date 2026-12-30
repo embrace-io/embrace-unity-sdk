@@ -9,7 +9,9 @@ namespace EmbraceSDK.Editor
 {
     internal static class AutoMemoryMonitorSettingsIMGUI
     {
+        #if EMBRACE_AUTO_INSTRUMENTATION_MEMORY_MONITOR
         private static bool _shouldApply = false;
+        #endif
         [SettingsProvider]
         public static SettingsProvider CreateAutoMemoryMonitorSettingsProvider()
         {

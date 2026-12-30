@@ -8,7 +8,6 @@ using UnityEngine.TestTools;
 
 namespace EmbraceSDK.Tests 
 {
-    #if UNITY_2020_2_OR_NEWER
     public class SceneManagerOverrideTests
     {
         [UnityTest, Order(1)]
@@ -28,5 +27,4 @@ namespace EmbraceSDK.Tests
             onSceneLoadFinished.Received().Invoke("Breadcrumb");
         }
     }
-    #endif
 }

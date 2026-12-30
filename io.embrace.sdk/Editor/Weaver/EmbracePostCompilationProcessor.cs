@@ -217,7 +217,7 @@ namespace EmbraceSDK.Editor.Weaver
                     bool didModifyModule = false;
                     foreach (IEmbraceWeaver weaver in _weavers)
                     {
-                        // Unity 2019-2022 log exceptions thrown from this callback at an info level for some reason.
+                        // Unity logs exceptions thrown from this callback at an info level (still true in 6000.0).
                         // We'll catch them here and manually log them at exception level so that they stand out in
                         // the console.
                         try

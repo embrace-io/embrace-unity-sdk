@@ -3,23 +3,25 @@
 The [example apps](UnityProjects/) can be used to test changes in the SDK. Just plugin an iOS or Android device
 and you should be able to test locally.
 
-These instructions use the Unity 2021 example app but the approach should be very similar between Unity versions.
+These instructions use the [Unity 6 LTS example app](UnityProjects/6_LTS). The SDK supports Unity 6000.0.85f2 (Unity 6.0 LTS) and newer.
 
 ## Testing Android changes
 
-You can test Android changes in our Unity SDK by altering the dependency in the Unity package's `build.gradle`. You can either publish a local artefact with `./gradlew publishToMavenLocal` in the Android repo, or if you need CI to pass - publish a beta as documented in the [Android repo](https://github.com/embrace-io/embrace-android-sdk3#qa-releases).
+You can test Android changes in our Unity SDK by altering the Android SDK dependency used by the example app. You can either publish a local artefact with `./gradlew publishToMavenLocal` in the Android repo, or if you need CI to pass - publish a beta as documented in the [Android repo](https://github.com/embrace-io/embrace-android-sdk3#qa-releases).
+
+Both approaches use custom Gradle templates. In `UnityProjects/6_LTS`, open **Project Settings > Player > Android > Publishing Settings** and enable **Custom Gradle Settings Template** and **Custom Launcher Gradle Template**. Unity creates `settingsTemplate.gradle` and `launcherTemplate.gradle` in `UnityProjects/6_LTS/Assets/Plugins/Android`.
 
 ### Local artefact
 1. Publish locally with `./gradlew publishToMavenLocal -Pversion=<your-version-here>`
-2. Find `allprojects.repositories` in `UnityProjects/2021/Assets/Plugins/Android/baseProjectTemplate.gradle` and add `mavenLocal()`
-3. In the `dependencies` block of `UnityProjects/2021/Assets/Plugins/Android/launcherTemplate.gradle` add `implementation "io.embrace:embrace-android-sdk:<your-version-here>"`
+2. Find `dependencyResolutionManagement.repositories` in `UnityProjects/6_LTS/Assets/Plugins/Android/settingsTemplate.gradle` and add `mavenLocal()`
+3. In the `dependencies` block of `UnityProjects/6_LTS/Assets/Plugins/Android/launcherTemplate.gradle` add `implementation "io.embrace:embrace-android-sdk:<your-version-here>"`
 4. Run the app in the normal way
 
 ### Beta artefact
 
 1. Follow the [Android repo](https://github.com/embrace-io/embrace-android-sdk3#qa-releases) instructions for creating a beta
-2. Find `allprojects.repositories` in `UnityProjects/2021/Assets/Plugins/Android/baseProjectTemplate.gradle` and add `maven {url "https://repo.embrace.io/repository/beta"}`
-3. In the `dependencies` block of `UnityProjects/2021/Assets/Plugins/Android/launcherTemplate.gradle` add `implementation "io.embrace:embrace-android-sdk:<your-version-here>"`
+2. Find `dependencyResolutionManagement.repositories` in `UnityProjects/6_LTS/Assets/Plugins/Android/settingsTemplate.gradle` and add `maven { url "https://repo.embrace.io/repository/beta" }`
+3. In the `dependencies` block of `UnityProjects/6_LTS/Assets/Plugins/Android/launcherTemplate.gradle` add `implementation "io.embrace:embrace-android-sdk:<your-version-here>"`
 4. Run the app in the normal way
 
 ## Testing iOS changes locally

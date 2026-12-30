@@ -205,14 +205,7 @@ namespace EmbraceSDK.Tests
 
         public static void DeleteTestAssets(params string[] assetPaths)
         {
-#if UNITY_2020_1_OR_NEWER
             AssetDatabase.DeleteAssets(assetPaths, new List<string>());
-#else
-            for (int i = 0; i < assetPaths.Length; i++)
-            {
-                AssetDatabase.DeleteAsset(assetPaths[i]);
-            }
-#endif
         }
     }
 }

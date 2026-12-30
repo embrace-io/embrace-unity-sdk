@@ -21,7 +21,7 @@ namespace EmbraceSDK.Tests
 
             yield return PressButton(DemoConstants.SCENE_NAME_USERS, waitSeconds: .25f);
 
-            UserDemo demo = GameObject.FindObjectOfType<UserDemo>();
+            UserDemo demo = Object.FindAnyObjectByType<UserDemo>();
             demo.userName.text = DemoConstants.TEST_NAME;
             demo.userEmail.text = DemoConstants.TEST_EMAIL;
             demo.userIdentifier.text = DemoConstants.TEST_ID;

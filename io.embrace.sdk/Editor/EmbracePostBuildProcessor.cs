@@ -72,8 +72,12 @@ namespace EmbraceSDK.EditorView
                 else
                 {
                     // We now check if the path matches
-                    EmbraceGradleUtility.TryReadGradleTemplate(EmbraceGradleUtility.LauncherTemplatePath,
-                        out string launcherTemplate);
+                    if (!EmbraceGradleUtility.TryReadGradleTemplate(EmbraceGradleUtility.LauncherTemplatePath,
+                            out string launcherTemplate))
+                    {
+                        EmbraceLogger.LogWarning($"No launcher gradle template found at {EmbraceGradleUtility.LauncherTemplatePath}; skipping the custom symbols path setup.");
+                        return;
+                    }
 
                     var match = Regex.Match(launcherTemplate, EMBRACE_CUSTOM_SYMBOLS_PATTERN);
                     if (!match.Success)
@@ -92,13 +96,6 @@ namespace EmbraceSDK.EditorView
                 EmbraceLogger.LogWarning("No il2cpp symbols found; double check if you have enabled the Create symbols.zip setting");
             }
             
-#if UNITY_2020
-            if (EditorUserBuildSettings.exportAsGoogleAndroidProject == true)
-            {
-                SymbolsUtil.CopySymbolFiles(gradleProjectRootPath);
-                EmbraceLogger.Log("Embrace has copied the libmain and libunity symbol files to unityLibrary/symbols/<architecture>/ so that our Android SDK can complete the symbols package.");
-            }
-#endif
         }
 
         /// <summary>
@@ -108,16 +105,12 @@ namespace EmbraceSDK.EditorView
         {
             string embraceConfigString = "";
 
-#if UNITY_2019_3_OR_NEWER
             FileInfo fileInfo = new FileInfo(string.Format("{0}/launcher/src/main/{1}", projectPath, "embrace-config.json"));
             if (fileInfo.Directory.Exists == false)
             {
                 projectPath = Directory.GetParent(projectPath).FullName;
                 fileInfo = new FileInfo(string.Format("{0}/launcher/src/main/{1}", projectPath, "embrace-config.json"));
             }
-#else
-            FileInfo fileInfo = new FileInfo(string.Format("{0}/src/main/{1}", projectPath, "embrace-config.json"));
-#endif
 
             var config = AssetDatabaseUtil.LoadConfiguration<AndroidConfiguration>(EnvironmentsUtil.ConfigureForBuild(), ensureNotNull: false);
 
@@ -168,9 +161,7 @@ namespace EmbraceSDK.EditorView
         public const string PBXBuildSettingKey_EmbraceToken = "EMBRACE_TOKEN";
         public static string PackagePath => Path.GetFullPath("Packages/io.embrace.sdk");
 
-        // In Unity 2019.3 the iOS target was split into two targets, a launcher and the framework.
-        // We have to be able to integrate with both target setups.
-#if UNITY_2019_3_OR_NEWER
+        // The iOS project has two targets, a launcher and the framework, and we integrate with both.
         private static string[] GetProjectNames(PBXProject project)
         {
             return new[]
@@ -179,15 +170,6 @@ namespace EmbraceSDK.EditorView
                 project.GetUnityFrameworkTargetGuid()
             };
         }
-#else
-        private static string[] GetProjectNames(PBXProject project)
-        {
-            return new[]
-            {
-                project.TargetGuidByName(PBXProject.GetUnityTargetName())
-            };
-        }
-#endif
 
         // iOS Xcode project fixup
         [PostProcessBuild(1)]

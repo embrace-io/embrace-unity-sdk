@@ -210,7 +210,7 @@ namespace EmbraceSDK.EditorView
                 string name = environments.environmentConfigurations[i].name;
                 foreach (var config in environments.environmentConfigurations[i].sdkConfigurations)
                 {
-                    string assetPath = AssetDatabase.GetAssetPath(config.GetInstanceID());
+                    string assetPath = AssetDatabase.GetAssetPath(config);
                     //rename only if necessary
                     if (config.EnvironmentName != name)
                     {

@@ -5,6 +5,14 @@ sidebar_position: 4
 ---
 
 # Unity SDK Changelog
+## 3.0.0
+Embrace Android SDK Version: [7.5.2](https://embrace.io/docs/android/changelog/#752)
+Embrace Apple SDK Version: [6.21.0](https://embrace.io/docs/ios/changelog/#6210)
+*Unreleased*
+- **Breaking:** The minimum supported Unity version is now 6000.0.85f2 (Unity 6.0 LTS). Unity 2021 and 2022 are no longer supported. Upcoming Embrace Android SDK versions require newer Android Gradle Plugin, Java and NDK versions than Unity 2021 and 2022 provide. Upgrade your project to Unity 6000.0.85f2 or later before you update to this version. Newer editors, such as Unity 6.7 LTS, are supported through Unity's automatic project upgrade
+- Replaced deprecated Unity APIs with their Unity 6 equivalents, and removed code paths for older Unity versions
+- The `GetSessionProperties` deprecation warning is now logged through `EmbraceLogger` in the Editor and development builds
+
 ## 2.10.0
 Embrace Android SDK Version: [7.5.2](https://embrace.io/docs/android/changelog/#752)
 Embrace Apple SDK Version: [6.21.0](https://embrace.io/docs/ios/changelog/#6210)

@@ -1,4 +1,3 @@
-#if UNITY_2022_2_OR_NEWER
 using NUnit.Framework;
 using System.IO;
 using EmbraceSDK.Validators;
@@ -87,4 +86,3 @@ namespace EmbraceSDK.Tests
         }
     }
 }
-#endif

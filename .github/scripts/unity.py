@@ -197,13 +197,13 @@ class Runner:
                 self.editor_binary_path,
             ]
 
-    def build(self) -> None:
+    def build(self, project: str) -> None:
         """Build the Unity package for the Embrace SDK."""
         with open(path.join(base_path, "io.embrace.sdk", "package.json"), "r") as f:
             version = json.load(f)["version"]
             filename = f"EmbraceSDK_{version}.unitypackage"
         self.logger.info("Building %s", filename)
-        project_path = path.join(base_path, "UnityProjects", "2021")
+        project_path = path.join(base_path, "UnityProjects", project)
         os.makedirs(build_path, exist_ok=True)
         run(
             self.editor_binary_args
@@ -432,22 +432,23 @@ class Runner:
         return return_code
 
     def run_tests(
-        self, coverage: bool, build_targets: list[Literal["android", "ios"]]
+        self,
+        project: str,
+        coverage: bool,
+        build_targets: list[Literal["android", "ios"]],
     ) -> None:
         """Run all the types of tests for this version of Unity.
 
         This will run tests for both Android and iOS in EditMode and PlayMode.
         It assumes that a license has been acquired.
         """
-        year = self.version.split(".")[0]
-        base_path = path.abspath(path.join(path.dirname(__file__), "..", ".."))
-        project_path = path.join(base_path, "UnityProjects", year)
+        project_path = path.join(base_path, "UnityProjects", project)
         if not path.exists(project_path):
             raise FileNotFoundError(f"Unity project not found: {project_path}")
-        self.logger.info("Running tests for %s", year)
+        self.logger.info("Running tests for %s", project)
         for build_target in build_targets:
             for test_platform in ("editmode", "playmode"):
-                run_id = f"{year}-{get_platform()}-{build_target}-{test_platform}"
+                run_id = f"{project}-{get_platform()}-{build_target}-{test_platform}"
                 self.run_test(
                     run_id, project_path, build_target, test_platform, coverage
                 )
@@ -493,6 +494,12 @@ def main() -> None:
 
     build_parser = subparsers.add_parser("build")
     build_parser.add_argument(
+        "--project",
+        type=str,
+        required=True,
+        help="Name of the project folder in UnityProjects to build (set by PROJECT in the Makefile).",
+    )
+    build_parser.add_argument(
         "--skip-license",
         dest="license",
         action="store_false",
@@ -501,6 +508,12 @@ def main() -> None:
     )
 
     test_parser = subparsers.add_parser("test")
+    test_parser.add_argument(
+        "--project",
+        type=str,
+        required=True,
+        help="Name of the project folder in UnityProjects to test (set by PROJECT in the Makefile).",
+    )
     test_parser.add_argument(
         "--skip-coverage",
         dest="coverage",
@@ -542,21 +555,23 @@ def main() -> None:
         license = License.from_env() if args.license else None
         if license is not None:
             with runner.license(license):
-                runner.build()
+                runner.build(args.project)
         else:
             logger.info("Skipping Unity license activation")
-            runner.build()
+            runner.build(args.project)
     elif args.command == "test":
         license = License.from_env() if args.license else None
         if license is not None:
             with runner.license(license):
                 runner.run_tests(
+                    project=args.project,
                     coverage=args.coverage,
                     build_targets=(args.build_target or ["android", "ios"]),
                 )
         else:
             logger.info("Skipping Unity license activation")
             runner.run_tests(
+                project=args.project,
                 coverage=args.coverage,
                 build_targets=(args.build_target or ["android", "ios"]),
             )

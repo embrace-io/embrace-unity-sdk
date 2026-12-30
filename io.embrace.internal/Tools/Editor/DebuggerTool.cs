@@ -1,10 +1,12 @@
 ﻿using EmbraceSDK.EditorView;
 using EmbraceSDK;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using EmbraceSDK.Internal;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEngine;
 
 namespace Embrace.Tools
@@ -14,6 +16,9 @@ namespace Embrace.Tools
     /// </summary>
     internal class DebuggerTool : ToolEditorWindow
     {
+        private const string DEVELOPER_MODE_DEFINE = "DeveloperMode";
+        private static readonly NamedBuildTarget[] MobileBuildTargets = { NamedBuildTarget.Android, NamedBuildTarget.iOS };
+
         public bool developerMode;
 
         private int tabs;
@@ -92,11 +97,7 @@ namespace Embrace.Tools
             {
                 if (GUILayout.Button("Disable Editor Mode"))
                 {
-                    string androidDefineSymbols = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android);
-                    string iosDefineSymbols = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.iOS);
-
-                    PlayerSettings.SetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android, RemoveCompilerDefines(androidDefineSymbols, "DeveloperMode"));
-                    PlayerSettings.SetScriptingDefineSymbolsForGroup(BuildTargetGroup.iOS, RemoveCompilerDefines(iosDefineSymbols, "DeveloperMode"));
+                    UpdateMobileDefineSymbols(defines => RemoveCompilerDefines(defines, DEVELOPER_MODE_DEFINE));
 
                     developerMode = false;
                 }
@@ -105,11 +106,7 @@ namespace Embrace.Tools
             {
                 if (GUILayout.Button("Editor Mode"))
                 {
-                    string androidDefineSymbols = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android);
-                    string iosDefineSymbols = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.iOS);
-
-                    PlayerSettings.SetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android, AddCompilerDefines(androidDefineSymbols, "DeveloperMode"));
-                    PlayerSettings.SetScriptingDefineSymbolsForGroup(BuildTargetGroup.iOS, AddCompilerDefines(iosDefineSymbols, "DeveloperMode"));
+                    UpdateMobileDefineSymbols(defines => AddCompilerDefines(defines, DEVELOPER_MODE_DEFINE));
 
                     developerMode = true;
                 }
@@ -130,7 +127,19 @@ namespace Embrace.Tools
             }
         }
 
-        private string RemoveCompilerDefines(string defines, params string[] toRemove)
+        /// <summary>
+        /// Applies <paramref name="update"/> to the scripting define symbols of every mobile build target.
+        /// </summary>
+        private static void UpdateMobileDefineSymbols(Func<string, string> update)
+        {
+            foreach (NamedBuildTarget target in MobileBuildTargets)
+            {
+                string defines = PlayerSettings.GetScriptingDefineSymbols(target);
+                PlayerSettings.SetScriptingDefineSymbols(target, update(defines));
+            }
+        }
+
+        private static string RemoveCompilerDefines(string defines, params string[] toRemove)
         {
             List<string> splitDefines = new List<string>(defines.Split(new char[] { ';' }, System.StringSplitOptions.RemoveEmptyEntries));
             foreach (var remove in toRemove)
@@ -139,7 +148,7 @@ namespace Embrace.Tools
             return string.Join(";", splitDefines.ToArray());
         }
 
-        private string AddCompilerDefines(string defines, params string[] toAdd)
+        private static string AddCompilerDefines(string defines, params string[] toAdd)
         {
             List<string> splitDefines = new List<string>(defines.Split(new char[] { ';' }, System.StringSplitOptions.RemoveEmptyEntries));
             foreach (var add in toAdd)

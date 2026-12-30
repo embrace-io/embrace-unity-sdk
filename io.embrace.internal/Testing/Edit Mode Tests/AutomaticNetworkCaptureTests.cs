@@ -60,8 +60,6 @@ namespace EmbraceSDK.Tests
         }
 
         #region UnityWebRequest
-        // Data processing errors were treated as exceptions in 2019 and earlier
-#if UNITY_2020_1_OR_NEWER
         [UnityTest]
         public IEnumerator UnityWebRequestAssetBundle_LogsDataProcessingErrors_SeparatelyFromSuccessfulRequest()
         {
@@ -216,7 +214,6 @@ namespace EmbraceSDK.Tests
 
             return true;
         }
-#endif
 
         // UnityWebRequests are capture by the native SDK on iOS, so we do not capture them in the Unity SDK on that platform.
 #if !UNITY_IOS && !UNITY_TVOS

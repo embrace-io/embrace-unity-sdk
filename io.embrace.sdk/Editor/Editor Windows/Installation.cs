@@ -188,18 +188,12 @@ namespace EmbraceSDK.EditorView
         {
             var replacer = new DeprecatedSymbolReplacer();
 
-            #if UNITY_2021_3_OR_NEWER
             replacer.ReplaceDeprecatedSymbolsForBuildTarget(NamedBuildTarget.Android);
             replacer.ReplaceDeprecatedSymbolsForBuildTarget(NamedBuildTarget.iOS);
-            #else
-            replacer.ReplaceDeprecatedSymbolsForBuildTarget(BuildTargetGroup.Android);
-            replacer.ReplaceDeprecatedSymbolsForBuildTarget(BuildTargetGroup.iOS);
-            #endif
         }
 
         private class DeprecatedSymbolReplacer
         {
-            #if UNITY_2021_3_OR_NEWER
             public void ReplaceDeprecatedSymbolsForBuildTarget(NamedBuildTarget target)
             {
                 
@@ -211,18 +205,6 @@ namespace EmbraceSDK.EditorView
                 });
                 PlayerSettings.SetScriptingDefineSymbols(target, symbols);
             }
-            #else
-            public void ReplaceDeprecatedSymbolsForBuildTarget(BuildTargetGroup group)
-            {
-                var symbols = PlayerSettings.GetScriptingDefineSymbolsForGroup(group);
-                DEPRECATED_SYMBOLS.ToList().ForEach((symbolMapping) =>
-                {
-                    var (deprecatedSymbol, newSymbol) = symbolMapping;
-                    symbols = symbols.Replace(deprecatedSymbol, newSymbol);
-                });
-                PlayerSettings.SetScriptingDefineSymbolsForGroup(group, symbols);
-            }
-            #endif
         }
     }
 }

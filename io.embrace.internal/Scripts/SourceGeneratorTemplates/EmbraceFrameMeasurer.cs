@@ -53,7 +53,7 @@ namespace EmbraceSDK.Utilities
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         public static void OnSceneLoad()
         {
-            if (!FindFirstObjectByType<EmbraceFrameMeasurer>())
+            if (!FindAnyObjectByType<EmbraceFrameMeasurer>())
             {
                 var go = new GameObject("EmbraceFrameMeasurer");
                 go.AddComponent<EmbraceFrameMeasurer>();

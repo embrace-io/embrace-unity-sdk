@@ -63,7 +63,7 @@ namespace EmbraceSDK.Tests
                     yield return PressButton(DemoConstants.BUTTON_NAME_PROPERTIES_ADD);
                 }
 
-                PropertiesItemView[] itemViews = GameObject.FindObjectsOfType<PropertiesItemView>();
+                PropertiesItemView[] itemViews = Object.FindObjectsByType<PropertiesItemView>(FindObjectsSortMode.InstanceID);
 
                 Assert.AreEqual(itemViews.Length, propertiesCount);
             }
@@ -93,7 +93,7 @@ namespace EmbraceSDK.Tests
 
                 yield return null;
 
-                PropertiesItemView[] itemViews = GameObject.FindObjectsOfType<PropertiesItemView>();
+                PropertiesItemView[] itemViews = Object.FindObjectsByType<PropertiesItemView>(FindObjectsSortMode.InstanceID);
 
                 // Fill in the property views with unique key value pairs
                 for (int i = 0; i < propertiesCount; i++)
@@ -107,7 +107,7 @@ namespace EmbraceSDK.Tests
                 yield return null;
 
                 // Check if the properties controller dictionary contains the same amount of properties
-                PropertiesController controller = GameObject.FindObjectOfType<PropertiesController>();
+                PropertiesController controller = Object.FindAnyObjectByType<PropertiesController>();
                 Assert.AreEqual(controller.properties.Count, itemViews.Length);
             }
 
@@ -134,7 +134,7 @@ namespace EmbraceSDK.Tests
                     yield return PressButton(DemoConstants.BUTTON_NAME_PROPERTIES_ADD);
                 }
 
-                PropertiesItemView[] itemViews = GameObject.FindObjectsOfType<PropertiesItemView>();
+                PropertiesItemView[] itemViews = Object.FindObjectsByType<PropertiesItemView>(FindObjectsSortMode.InstanceID);
 
                 // Save the property items
                 foreach (var itemView in itemViews)
@@ -155,7 +155,7 @@ namespace EmbraceSDK.Tests
 
                 yield return null;
 
-                itemViews = GameObject.FindObjectsOfType<PropertiesItemView>();
+                itemViews = Object.FindObjectsByType<PropertiesItemView>(FindObjectsSortMode.InstanceID);
 
                 // There should be no more property views.
                 Assert.AreEqual(itemViews.Length, 0);
@@ -181,7 +181,7 @@ namespace EmbraceSDK.Tests
                     yield return PressButton(DemoConstants.BUTTON_NAME_PROPERTIES_ADD);
                 }
 
-                PropertiesItemView[] itemViews = GameObject.FindObjectsOfType<PropertiesItemView>();
+                PropertiesItemView[] itemViews = Object.FindObjectsByType<PropertiesItemView>(FindObjectsSortMode.InstanceID);
 
                 // Populate the properties with distinct keys and values and invoke Save to add them to the controller dictionary
                 for (int i = 0; i < itemViews.Length; i++)
@@ -193,7 +193,7 @@ namespace EmbraceSDK.Tests
                     yield return null;
                 }
 
-                PropertiesController controller = GameObject.FindObjectOfType<PropertiesController>();
+                PropertiesController controller = Object.FindAnyObjectByType<PropertiesController>();
 
                 // Check if the pairs in the property item views matches the controller's dictionary pairs
                 foreach (var itemView in itemViews)

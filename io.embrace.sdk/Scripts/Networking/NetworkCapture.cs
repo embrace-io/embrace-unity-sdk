@@ -250,7 +250,6 @@ namespace EmbraceSDK.Networking
                 int code = (int)request.responseCode;
 
                 string error;
-                #if UNITY_2020_1_OR_NEWER
                 switch (request.result)
                 {
                     case UnityWebRequest.Result.ConnectionError:
@@ -263,9 +262,6 @@ namespace EmbraceSDK.Networking
                         error = string.Empty;
                         break;
                 }
-                #else
-                error = request.isNetworkError ? (request.error ?? string.Empty) : string.Empty;
-                #endif
 
 
                 if (!HTTPMethod.TryParse(request.method, out HTTPMethod method))
@@ -283,7 +279,7 @@ namespace EmbraceSDK.Networking
                 }
                 #endif
 
-                #if UNITY_2020_1_OR_NEWER && EMBRACE_CAPTURE_DATA_PROCESSING_ERRORS
+                #if EMBRACE_CAPTURE_DATA_PROCESSING_ERRORS
                 // If the web request was using a download handler that expects the downloaded data to be in a certain
                 // format (ie UnityWebRequestTexture, UnityWebRequestAssetBundle), its possible that the request was
                 // successful but the "result" of the request is an error. In those cases, we log the error separately
