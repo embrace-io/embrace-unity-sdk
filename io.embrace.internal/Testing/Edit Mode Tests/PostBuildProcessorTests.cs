@@ -167,7 +167,8 @@ namespace EmbraceSDK.Tests
         /// <summary>
         /// Test Android build.
         /// </summary>
-        [Test, Order(1), Timeout(600_000)]
+        // A full IL2CPP Android build. On CI with a cold Library cache this can take over 10 minutes.
+        [Test, Order(1), Timeout(1_200_000)]
 #if UNITY_EDITOR_OSX
         // CPU lightmapping is not supported on macOS arm64, and recompiling
         // scripts seems to trigger this to happen, causing an error which causes
